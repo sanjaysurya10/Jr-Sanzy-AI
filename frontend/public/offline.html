@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Jr Sanzy: offline</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f5f6f8;
+        --foreground: #16181d;
+        --muted: #566070;
+        --accent: #3344c2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0d0f13;
+          --foreground: #eceef2;
+          --muted: #a1a9b7;
+          --accent: #a5b0ff;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0 0 20px;
+        color: var(--muted);
+      }
+      button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--background);
+        font-size: 1rem;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You're offline</h1>
+      <p>Jr Sanzy needs a connection to show your tasks. Check your network and try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

@@ -35,6 +35,9 @@ def _build_settings(database_url: str) -> Settings:
         cors_origins="http://localhost:3000",
         database_url=database_url,
         supabase_url=SUPABASE_URL,
+        vapid_public_key="test-public-key",
+        vapid_private_key="test-private-key",
+        vapid_subject="https://example.test",
     )
 
 

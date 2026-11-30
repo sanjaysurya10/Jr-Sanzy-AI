@@ -348,7 +348,62 @@ until the quota resets on 2 December.
 Next: Phase 6 (PWA and notifications). Needs the user's iPhone (install from Safari, then a
 test push) and the live site, which now exists.
 
+## 2026-11-30 -- Phase 6: PWA and push notifications (built, awaiting the iPhone check)
+
+Backend (branch `phase-6-pwa-push`):
+- New dependency `pywebpush` (named in PRD 3.1; the user approved starting Phase 6).
+- `push_subscriptions` table (endpoint unique, p256dh, auth, user_agent, last_success_at),
+  migration 0002 with RLS and no policies. Applied to Supabase after tests passed.
+- `NotificationService` with a channel interface (`web_push` now, `apns` later) and the
+  kinds listed in FR-NOTIF-4. Subscriptions the push service reports as 404 or 410 are
+  deleted (FR-NOTIF-2); other failures are counted and kept.
+- Endpoints: `GET /push/vapid-public-key`, `POST /push/subscribe` (upsert by endpoint),
+  `DELETE /push/subscribe` (own subscriptions only, idempotent), `POST /push/test`.
+- VAPID keys generated locally into the git-ignored `backend/.env`; only the public key was
+  ever displayed. Settings `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+
+Decisions:
+- `VAPID_SUBJECT` is the app's web address, not the user's email: push services see it.
+- Subscribe endpoints are restricted to the real push services (Google, Mozilla, Apple, Windows)
+  by host. The server later POSTs to the endpoint, so an arbitrary URL must never be accepted.
+- The Next.js PWA guide's push example uses a server action; not used. All logic stays in
+  FastAPI (CLAUDE.md rule 1); only its client-side pattern was borrowed.
+- Next.js 16 emits `mobile-web-app-capable` but not `apple-mobile-web-app-capable`; the latter
+  is added explicitly because the PRD asks for it and Safari on iOS reads it.
+- Icons are a plain "JS" monogram on the brand colour (192, 512, maskable 512, apple-touch 180),
+  drawn with Windows' built-in drawing library. Replace them if a real logo exists.
+- The Settings page contains only the notification card for now; the rest of PRD 4.14 belongs
+  to later phases.
+- iOS only allows push for an installed Home Screen app, so Settings shows install steps (not a
+  button that cannot work) when opened in a Safari tab. The permission prompt is only requested
+  from a tap, as the first action of the handler (FR-NOTIF-1).
+- The private test Postgres (port 5433) does not restart with the laptop; it was started again
+  this session (`pg_ctl`, see the earlier entry).
+
+Frontend:
+- `public/manifest.webmanifest`, icons, `public/sw.js` (push, notification click, offline page;
+  only page loads are intercepted, so API responses are never cached), `public/offline.html`,
+  no-cache header for `/sw.js`, theme colours, Apple tags, service worker registration.
+- `lib/push.ts`, `usePushNotifications`, `NotificationToggle`, `/settings` page.
+
+Verified locally: backend ruff, mypy strict, 219 tests pass (99% coverage), including a test
+that sends a real encrypted push to a local server and verifies the VAPID signature. Frontend
+ESLint, `tsc`, 115 tests pass (including the service worker run in a sandbox with fake push and
+offline events), `next build` succeeds. In Chrome-based browser: service worker registered and
+activated at scope `/`, manifest loads (3 icons, standalone), cache holds only the offline page
+and one icon, `/sw.js` served with no-cache, Apple tags present.
+
+NOT verified (needs the user's iPhone and the deployed backend): install from Safari, the
+permission prompt, and a real notification arriving. Render also needs the three `VAPID_*`
+variables before the live Settings page can subscribe.
+
+Done when:
+- [ ] Installed on the iPhone from Safari, opens full screen from the icon.
+- [ ] Test notification arrives on the iPhone.
+- [ ] Same tasks visible on laptop and iPhone; a change on one shows on the other after refresh.
+
 ## Blockers
 
-- Phase 6 manual checks need the user's iPhone (iOS 16.4 or later, install via Safari).
-- Merge `phase-5-deploy` (docs only) into `main` and tag `v0.5.0` once the user approves.
+- Phase 6 needs the user: add the three VAPID variables on Render, merge and deploy, then the
+  iPhone steps in docs/DEPLOY.md.
+- Quota banner on Supabase should be gone after Dockcast was paused; unconfirmed.

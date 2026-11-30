@@ -20,6 +20,7 @@ EXPECTED_TABLES = {
     "api_keys",
     "tasks",
     "activity_logs",
+    "push_subscriptions",
 }
 
 

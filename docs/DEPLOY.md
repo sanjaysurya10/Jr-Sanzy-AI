@@ -38,6 +38,14 @@ Environment variables (Advanced -> Add Environment Variable):
 | `SUPABASE_URL` | the `SUPABASE_URL=` value from `backend/.env` |
 | `CORS_ORIGINS` | `http://localhost:3000` for now; step 3 adds the Vercel URL |
 
+Push notifications (Phase 6) need three more variables. Copy the values from `backend/.env`:
+
+| Key | Value |
+|---|---|
+| `VAPID_PUBLIC_KEY` | the `VAPID_PUBLIC_KEY=` value (public) |
+| `VAPID_PRIVATE_KEY` | the `VAPID_PRIVATE_KEY=` value (**secret**, backend only) |
+| `VAPID_SUBJECT` | `https://jr-sanzy-ai.vercel.app` (a web address, not a personal email, because push services see it) |
+
 Leave `SUPABASE_JWT_SECRET` unset (the project signs tokens with JWKS keys). Do not set `PORT`.
 
 When the deploy finishes, open `https://<your-service>.onrender.com/api/v1/health`. The
@@ -93,6 +101,18 @@ uv run alembic upgrade head
 
 This uses `DATABASE_URL` from `backend/.env`, which points at Supabase.
 
+## Install on iPhone and turn on notifications (Phase 6)
+
+Needs iOS 16.4 or later and the live HTTPS site.
+
+1. Open the Vercel URL in **Safari** (not Chrome) and sign in.
+2. Tap the Share button, then **Add to Home Screen**, then **Add**.
+3. Open **Jr Sanzy from the new Home Screen icon**. Notifications only work from there, not from a Safari tab.
+4. Go to **Settings** and tap **Enable notifications**, then **Allow** in the iOS prompt.
+5. Tap **Send test**. A notification should arrive within a few seconds.
+
+If Settings says to install first, you are still in a Safari tab. If the prompt never appeared and the page says notifications are blocked, open iOS Settings, then Notifications, then Jr Sanzy, and allow them.
+
 ## Troubleshooting
 
 - **Browser shows a CORS error:** `CORS_ORIGINS` on Render does not contain the exact Vercel
@@ -101,5 +121,7 @@ This uses `DATABASE_URL` from `backend/.env`, which points at Supabase.
   project that issued the token.
 - **Health shows `"db":"error"`:** wrong `DATABASE_URL`, or the Supabase project is paused
   (free projects pause after a week of inactivity; restore it in the Supabase dashboard).
+- **Settings says notifications are not set up on the server:** the three `VAPID_*` variables are missing or empty on Render.
+- **Send test reports a device was no longer registered:** the phone's subscription expired. Turn notifications off and on again.
 - **Build fails on Render at `uv sync`:** open the build log; if it complains about the Python
   version, add the environment variable `PYTHON_VERSION` set to a full 3.12.x version.

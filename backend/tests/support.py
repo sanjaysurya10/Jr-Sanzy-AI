@@ -1,11 +1,14 @@
 """Test helpers: locally signed access tokens that go through the real TokenVerifier."""
 
+import base64
 import time
 from types import SimpleNamespace
 from typing import Any
 
 import jwt
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
+from py_vapid import Vapid02
 
 from app.core.security import SigningKey, TokenVerifier
 
@@ -61,3 +64,18 @@ class TokenFactory:
             algorithm="ES256",
             headers={"kid": "test-key"},
         )
+
+
+def generate_vapid_keys() -> tuple[str, str]:
+    """A fresh VAPID key pair as (public, private), both base64url, in the format the app stores."""
+
+    def b64url(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+    vapid = Vapid02()
+    vapid.generate_keys()
+    private_raw = vapid.private_key.private_numbers().private_value.to_bytes(32, "big")
+    public_raw = vapid.public_key.public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
+    )
+    return b64url(public_raw), b64url(private_raw)

@@ -9,6 +9,7 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
     "pyjwt[crypto]>=2.15.1",
+    "pywebpush>=2.5.0",
     "sqlalchemy>=2.1.8",
     "tzdata>=2026.6",
     "uvicorn[standard]>=0.54.0",
@@ -31,6 +32,11 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# Ships without type information.
+module = ["pywebpush", "pywebpush.*", "py_vapid", "py_vapid.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

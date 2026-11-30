@@ -5,10 +5,12 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
 from app.core.errors import AppError, ErrorCode
 from app.core.security import TokenVerifier
 from app.models.user import User
 from app.services import user_service
+from app.services.notification_service import NotificationService
 
 _bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -25,6 +27,16 @@ def get_db(request: Request) -> Iterator[Session]:
 def get_token_verifier(request: Request) -> TokenVerifier:
     verifier: TokenVerifier = request.app.state.token_verifier
     return verifier
+
+
+def get_app_settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+def get_notification_service(request: Request) -> NotificationService:
+    service: NotificationService = request.app.state.notification_service
+    return service
 
 
 DbSession = Annotated[Session, Depends(get_db)]

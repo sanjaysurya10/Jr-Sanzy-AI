@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     database_url: str
     supabase_url: str
     supabase_jwt_secret: str = ""
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = ""
 
     @field_validator("database_url")
     @classmethod
@@ -24,6 +27,10 @@ class Settings(BaseSettings):
             if value.startswith(scheme):
                 return _PSYCOPG_SCHEME + value[len(scheme) :]
         return value
+
+    @property
+    def push_configured(self) -> bool:
+        return bool(self.vapid_public_key and self.vapid_private_key and self.vapid_subject)
 
     @property
     def cors_origin_list(self) -> list[str]:

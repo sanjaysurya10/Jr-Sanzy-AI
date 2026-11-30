@@ -11,6 +11,9 @@ export type TaskList = Schemas["TaskList"];
 export type DashboardRead = Schemas["DashboardRead"];
 export type TasksByPriority = Schemas["TasksByPriority"];
 export type ActivityRead = Schemas["ActivityRead"];
+export type PushSubscribeRequest = Schemas["PushSubscribeRequest"];
+export type PushTestResult = Schemas["PushTestResult"];
+export type VapidPublicKeyRead = Schemas["VapidPublicKeyRead"];
 
 export type TaskPriority = TaskRead["priority"];
 export type TaskStatus = TaskRead["status"];
