@@ -402,8 +402,54 @@ Done when:
 - [ ] Test notification arrives on the iPhone.
 - [ ] Same tasks visible on laptop and iPhone; a change on one shows on the other after refresh.
 
+## 2026-11-30 -- Phase 7: model router, budget controller, usage (built; real Gemini call pending)
+
+Started at the user's request ("build phase 7") while Phase 6's iPhone boxes were still open;
+the PRD normally forbids that, so it is recorded here.
+
+New dependencies, both named in PRD 3.1: `google-genai` (Gemini SDK) and `httpx` (moved from dev
+to runtime). `openai` deliberately not added (PRD: optional, after budget approval).
+
+Backend (branch `phase-7-model-router`):
+- `app/llm/`: `router.py` (`generate()`), `budget.py`, `pricing.py`, `errors.py`, `tasks.py`,
+  `prompt_library.py`, `usage.py`, `providers/base.py`, `providers/gemini.py`, and prompt files
+  `food_estimate.md`, `email_triage.md`, `briefing.md` loaded at startup.
+- Migration 0003: `llm_usage` and `budget_changes` (RLS on, no policies). Applied to Supabase;
+  all nine tables verified with RLS, and the Supabase security advisor shows only the expected
+  "RLS enabled, no policy" notices.
+- Endpoints: `GET /usage/summary`, `GET /usage`, `PATCH /settings/budget`; `/dashboard` gains a
+  `usage` snapshot (FR-DASH-1).
+- Settings `GEMINI_API_KEY`, `GEMINI_TIER`; `scripts/llm_debug.py` for the real-call check.
+- Cursor helpers moved to `app/core/pagination.py` (shared by tasks and usage).
+- Decisions, prices and the privacy answer are in `docs/decisions/0003-model-router-and-budget.md`.
+
+Facts checked on Google's pages today: model `gemini-3.5-flash-lite`, paid $0.30 in / $2.50 out per
+million tokens; free tier is "used to improve our products", paid tier is not; `gemini-2.5-flash`
+is deprecated.
+
+Frontend: Settings gains "AI usage and budget" (figures, calls by task and provider, stale-price
+warning, spending-limit form, recent-calls table); the dashboard gains `UsageWidget`; the activity
+feed labels budget events.
+
+Verified locally: backend ruff, mypy strict and 394 tests pass (99% coverage); `router.py`,
+`budget.py`, `pricing.py` and the Gemini provider have 100% line and branch coverage. Frontend
+ESLint, `tsc`, 145 tests and `next build` pass. The new Gemini provider is tested against real SDK
+response objects with a fake client; no test calls a real API.
+
+NOT verified: a real Gemini call (needs the user's `GEMINI_API_KEY`), and the new Settings and
+dashboard screens in a browser, because sign-in is blocked while Supabase Auth is restricted.
+No hard spending limit exists because no paid provider exists yet.
+
+Done when:
+- [x] Unit tests cover every branch in `router.py` and `budget.py` (100% line and branch).
+- [ ] A real Gemini call from the debug script logs a usage row (needs the user's key).
+- [x] With budget 0, a call to a paid-only chain is blocked and logged as blocked (tested).
+- [x] Hard limit in any paid provider console, or no paid provider yet (none yet; see ADR 0003).
+
 ## Blockers
 
-- Phase 6 needs the user: add the three VAPID variables on Render, merge and deploy, then the
-  iPhone steps in docs/DEPLOY.md.
-- Quota banner on Supabase should be gone after Dockcast was paused; unconfirmed.
+- Supabase Auth restricted (HTTP 402) until the egress quota resets around 2 December: no sign-in,
+  so Phase 6's push test and a browser look at Phase 7's screens wait.
+- Phase 6 needs the user's iPhone and the three VAPID variables on Render (added).
+- Phase 7 needs the user's Gemini API key for the real-call check.
+- Open decision: voice transcripts on free-tier models or treated as sensitive (before Phase 7b).

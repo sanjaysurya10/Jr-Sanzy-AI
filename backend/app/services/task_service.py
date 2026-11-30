@@ -1,6 +1,3 @@
-import base64
-import binascii
-import json
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
@@ -9,7 +6,8 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppError, ErrorCode
+from app.core.errors import AppError
+from app.core.pagination import decode_cursor, encode_cursor
 from app.core.time import utc_now
 from app.models.task import Task, TaskPriority, TaskSource, TaskStatus
 from app.schemas.tasks import TaskCreate, TaskUpdate
@@ -38,22 +36,6 @@ class TaskPage:
 class PriorityGroup:
     items: list[Task]
     total: int
-
-
-def encode_cursor(offset: int) -> str:
-    return base64.urlsafe_b64encode(json.dumps({"offset": offset}).encode()).decode()
-
-
-def decode_cursor(cursor: str | None) -> int:
-    if cursor is None:
-        return 0
-    try:
-        offset = json.loads(base64.urlsafe_b64decode(cursor.encode()))["offset"]
-    except (binascii.Error, ValueError, KeyError, TypeError) as exc:
-        raise AppError(ErrorCode.VALIDATION_ERROR, "Invalid cursor") from exc
-    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
-        raise AppError(ErrorCode.VALIDATION_ERROR, "Invalid cursor")
-    return offset
 
 
 def create_task(

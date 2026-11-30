@@ -8,11 +8,14 @@ const ACTION_LABELS: Record<string, string> = {
   "task.completed": "Completed",
   "task.reopened": "Reopened",
   "task.deleted": "Deleted",
+  "budget.changed": "Changed the AI budget",
+  "budget.blocked": "Blocked an AI call over budget",
 };
 
 const ACTOR_LABELS: Record<string, string> = {
   user: "You",
   system: "System",
+  llm_router: "AI router",
 };
 
 function describe(entry: ActivityRead): string {

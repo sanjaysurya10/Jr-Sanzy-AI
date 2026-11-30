@@ -12,7 +12,7 @@ from app.schemas.dashboard import (
     PriorityGroupRead,
     TasksByPriority,
 )
-from app.services import activity_service, task_service
+from app.services import activity_service, task_service, usage_service
 
 DASHBOARD_ACTIVITY_LIMIT = 10
 
@@ -26,7 +26,7 @@ def build_greeting(user: User, *, now: datetime) -> Greeting:
 def get_dashboard(db: Session, *, user: User, now: datetime) -> DashboardRead:
     """Everything the home page needs in one call (FR-DASH-1).
 
-    Briefing, decisions, food totals and AI spend are added in the phases that build them.
+    Briefing, decisions and food totals are added in the phases that build them.
     """
     groups = task_service.group_open_tasks_by_priority(db, user_id=user.id)
     activity = activity_service.list_latest(db, user_id=user.id, limit=DASHBOARD_ACTIVITY_LIMIT)
@@ -39,4 +39,5 @@ def get_dashboard(db: Session, *, user: User, now: datetime) -> DashboardRead:
             low=PriorityGroupRead.model_validate(groups[TaskPriority.LOW]),
         ),
         activity=[ActivityRead.model_validate(entry) for entry in activity],
+        usage=usage_service.get_snapshot(db, user=user, now=now),
     )

@@ -13,6 +13,7 @@ from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, request_id_var
 from app.core.security import TokenVerifier
 from app.db.session import build_session_factory
+from app.llm.router import build_llm_router
 from app.services.notification_service import build_notification_service
 
 logger = logging.getLogger("app.request")
@@ -25,6 +26,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.session_factory = build_session_factory(settings.database_url)
     app.state.notification_service = build_notification_service(settings)
+    app.state.llm_router = build_llm_router(
+        settings, app.state.session_factory, app.state.notification_service
+    )
     app.state.token_verifier = TokenVerifier(
         supabase_url=settings.supabase_url, jwt_secret=settings.supabase_jwt_secret
     )

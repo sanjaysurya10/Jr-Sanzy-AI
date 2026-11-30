@@ -14,6 +14,12 @@ export type ActivityRead = Schemas["ActivityRead"];
 export type PushSubscribeRequest = Schemas["PushSubscribeRequest"];
 export type PushTestResult = Schemas["PushTestResult"];
 export type VapidPublicKeyRead = Schemas["VapidPublicKeyRead"];
+export type UsageSnapshot = Schemas["UsageSnapshot"];
+export type UsageSummaryRead = Schemas["UsageSummaryRead"];
+export type UsageList = Schemas["UsageList"];
+export type UsageRowRead = Schemas["UsageRowRead"];
+export type BudgetRead = Schemas["BudgetRead"];
+export type BudgetUpdate = Schemas["BudgetUpdate"];
 
 export type TaskPriority = TaskRead["priority"];
 export type TaskStatus = TaskRead["status"];

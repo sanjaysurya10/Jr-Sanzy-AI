@@ -7,12 +7,14 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import Engine, create_engine, text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from alembic import command
 from app.api.deps import get_db, get_token_verifier
 from app.core.config import Settings
 from app.main import create_app
+from app.models.user import User
+from app.services import user_service
 from tests.support import SUPABASE_URL, TokenFactory
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -119,3 +121,20 @@ def auth_headers(token_factory: TokenFactory) -> AuthHeaders:
         return {"Authorization": f"Bearer {token}"}
 
     return build
+
+
+@pytest.fixture
+def session_factory(db_session: Session) -> sessionmaker[Session]:
+    """New sessions on the test's own connection, so code that opens its own sessions (the
+    model router) sees the test's data and is rolled back with it."""
+    return sessionmaker(
+        bind=db_session.get_bind(),
+        join_transaction_mode="create_savepoint",
+        expire_on_commit=False,
+    )
+
+
+@pytest.fixture
+def user(db_session: Session) -> User:
+    """A user with default settings (both AI limits at zero)."""
+    return user_service.get_or_create_user(db_session, auth_user_id="llm-user", email=None)

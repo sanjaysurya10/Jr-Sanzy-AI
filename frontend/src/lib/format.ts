@@ -37,3 +37,25 @@ export function toDateTimeLocalValue(isoTimestamp: string | null): string {
 export function fromDateTimeLocalValue(value: string): string | null {
   return value === "" ? null : new Date(value).toISOString();
 }
+
+const EURO_FORMAT = new Intl.NumberFormat("en-IE", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
+
+// AI calls can cost a fraction of a cent, so up to four decimals are shown.
+export function formatEuro(amount: number): string {
+  return EURO_FORMAT.format(amount);
+}
+
+const TASK_LABELS: Record<string, string> = {
+  food_estimate: "Food estimate",
+  email_triage: "Email triage",
+  briefing: "Briefing",
+};
+
+export function formatTaskName(task: string): string {
+  return TASK_LABELS[task] ?? task;
+}

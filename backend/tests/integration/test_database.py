@@ -21,6 +21,8 @@ EXPECTED_TABLES = {
     "tasks",
     "activity_logs",
     "push_subscriptions",
+    "llm_usage",
+    "budget_changes",
 }
 
 

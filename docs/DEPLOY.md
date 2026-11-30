@@ -46,6 +46,13 @@ Push notifications (Phase 6) need three more variables. Copy the values from `ba
 | `VAPID_PRIVATE_KEY` | the `VAPID_PRIVATE_KEY=` value (**secret**, backend only) |
 | `VAPID_SUBJECT` | `https://jr-sanzy-ai.vercel.app` (a web address, not a personal email, because push services see it) |
 
+AI (Phase 7) needs two more variables. Leave `GEMINI_API_KEY` out until you have a key:
+
+| Key | Value |
+|---|---|
+| `GEMINI_API_KEY` | a key from Google AI Studio (**secret**, backend only) |
+| `GEMINI_TIER` | `free` (the default). Only change to `paid` after the steps under "Turning on AI" |
+
 Leave `SUPABASE_JWT_SECRET` unset (the project signs tokens with JWKS keys). Do not set `PORT`.
 
 When the deploy finishes, open `https://<your-service>.onrender.com/api/v1/health`. The
@@ -113,6 +120,21 @@ Needs iOS 16.4 or later and the live HTTPS site.
 
 If Settings says to install first, you are still in a Safari tab. If the prompt never appeared and the page says notifications are blocked, open iOS Settings, then Notifications, then Jr Sanzy, and allow them.
 
+## Turning on AI (Phase 7)
+
+1. In Google AI Studio create an API key. Do not add a payment method. A key without billing is the free tier: no charge, but Google may use what you send to improve its products, so Jr Sanzy never sends email content to it.
+2. Put the key in `backend/.env` as `GEMINI_API_KEY=` (keep `GEMINI_TIER=free`), and add the same two variables on Render.
+3. Check it from your laptop, from the `backend` folder:
+
+```bash
+uv run python -m scripts.llm_debug
+```
+
+It makes one real call and prints the cost, tokens and the new usage row. Add `--sensitive` to see the free tier refuse sensitive data.
+4. Open Settings in the app to see the same call under "AI usage and budget".
+
+**Paid tier (not needed yet).** Both budget limits default to 0, which means only free calls run. Before ever setting `GEMINI_TIER=paid`: enable billing with a hard spending limit or budget alert in the provider's own console, write the limit and date in `docs/decisions/0003-model-router-and-budget.md`, then raise the limits in Settings. Spending limits can only be changed there, signed in; nothing else can change them.
+
 ## Troubleshooting
 
 - **Browser shows a CORS error:** `CORS_ORIGINS` on Render does not contain the exact Vercel
@@ -123,5 +145,7 @@ If Settings says to install first, you are still in a Safari tab. If the prompt 
   (free projects pause after a week of inactivity; restore it in the Supabase dashboard).
 - **Settings says notifications are not set up on the server:** the three `VAPID_*` variables are missing or empty on Render.
 - **Send test reports a device was no longer registered:** the phone's subscription expired. Turn notifications off and on again.
+- **AI features say the AI service is not available:** `GEMINI_API_KEY` is missing on Render, or the request was marked sensitive and only the free tier is configured.
+- **Settings shows a stale-prices warning:** the prices in `backend/app/llm/pricing.py` were last checked more than 60 days ago. Check Google's pricing page, update them and the date.
 - **Build fails on Render at `uv sync`:** open the build log; if it complains about the Python
   version, add the environment variable `PYTHON_VERSION` set to a full 3.12.x version.

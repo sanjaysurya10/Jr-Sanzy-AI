@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     vapid_public_key: str = ""
     vapid_private_key: str = ""
     vapid_subject: str = ""
+    gemini_api_key: str = ""
+    gemini_tier: Literal["free", "paid"] = "free"
 
     @field_validator("database_url")
     @classmethod

@@ -148,6 +148,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Budget
+         * @description The only way to change the AI spending limits (FR-BUDGET-4). It needs a user JWT; API
+         *     keys, jobs and the AI itself cannot reach it.
+         */
+        patch: operations["update_budget_api_v1_settings_budget_patch"];
+        trace?: never;
+    };
+    "/api/v1/usage/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage Summary */
+        get: operations["get_usage_summary_api_v1_usage_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Usage */
+        get: operations["list_usage_api_v1_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -177,12 +232,37 @@ export interface components {
              */
             created_at: string;
         };
+        /** BudgetRead */
+        BudgetRead: {
+            /** Daily Limit Eur */
+            daily_limit_eur: number;
+            /** Monthly Limit Eur */
+            monthly_limit_eur: number;
+        };
+        /**
+         * BudgetUpdate
+         * @description Send the limit or limits to change; a missing one stays as it is.
+         */
+        BudgetUpdate: {
+            /** Daily Limit Eur */
+            daily_limit_eur?: number | string | null;
+            /** Monthly Limit Eur */
+            monthly_limit_eur?: number | string | null;
+        };
+        /** CallCount */
+        CallCount: {
+            /** Name */
+            name: string;
+            /** Calls */
+            calls: number;
+        };
         /** DashboardRead */
         DashboardRead: {
             greeting: components["schemas"]["Greeting"];
             tasks_by_priority: components["schemas"]["TasksByPriority"];
             /** Activity */
             activity: components["schemas"]["ActivityRead"][];
+            usage: components["schemas"]["UsageSnapshot"];
         };
         /** Greeting */
         Greeting: {
@@ -357,6 +437,99 @@ export interface components {
             high: components["schemas"]["PriorityGroupRead"];
             normal: components["schemas"]["PriorityGroupRead"];
             low: components["schemas"]["PriorityGroupRead"];
+        };
+        /** UsageList */
+        UsageList: {
+            /** Items */
+            items: components["schemas"]["UsageRowRead"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** UsageRowRead */
+        UsageRowRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Task */
+            task: string;
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Estimated Cost Eur */
+            estimated_cost_eur: number;
+            /** Actual Cost Eur */
+            actual_cost_eur: number | null;
+            /** Latency Ms */
+            latency_ms: number | null;
+            /** Status */
+            status: string;
+            /** Error Code */
+            error_code: string | null;
+            /** Sensitive */
+            sensitive: boolean;
+            /** Attempt */
+            attempt: number;
+        };
+        /**
+         * UsageSnapshot
+         * @description The small version shown on the dashboard (FR-DASH-1).
+         */
+        UsageSnapshot: {
+            /** Spent Today Eur */
+            spent_today_eur: number;
+            /** Spent Month Eur */
+            spent_month_eur: number;
+            /** Daily Limit Eur */
+            daily_limit_eur: number;
+            /** Monthly Limit Eur */
+            monthly_limit_eur: number;
+            /** Calls Today */
+            calls_today: number;
+            /** Free Tier Only */
+            free_tier_only: boolean;
+        };
+        /**
+         * UsageSummaryRead
+         * @description Everything the usage page needs (PRD 6.2).
+         */
+        UsageSummaryRead: {
+            /** Spent Today Eur */
+            spent_today_eur: number;
+            /** Spent Month Eur */
+            spent_month_eur: number;
+            /** Daily Limit Eur */
+            daily_limit_eur: number;
+            /** Monthly Limit Eur */
+            monthly_limit_eur: number;
+            /** Calls Today */
+            calls_today: number;
+            /** Free Tier Only */
+            free_tier_only: boolean;
+            /** Calls Month */
+            calls_month: number;
+            /** Calls By Task */
+            calls_by_task: components["schemas"]["CallCount"][];
+            /** Calls By Provider */
+            calls_by_provider: components["schemas"]["CallCount"][];
+            /**
+             * Pricing Last Verified
+             * Format: date
+             */
+            pricing_last_verified: string;
+            /** Pricing Is Stale */
+            pricing_is_stale: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -711,6 +884,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PushTestResult"];
+                };
+            };
+        };
+    };
+    update_budget_api_v1_settings_budget_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_usage_summary_api_v1_usage_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageSummaryRead"];
+                };
+            };
+        };
+    };
+    list_usage_api_v1_usage_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

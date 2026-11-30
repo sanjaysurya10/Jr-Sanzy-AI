@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.errors import AppError, ErrorCode
 from app.core.security import TokenVerifier
+from app.llm.router import LLMRouter
 from app.models.user import User
 from app.services import user_service
 from app.services.notification_service import NotificationService
@@ -37,6 +38,11 @@ def get_app_settings(request: Request) -> Settings:
 def get_notification_service(request: Request) -> NotificationService:
     service: NotificationService = request.app.state.notification_service
     return service
+
+
+def get_llm_router(request: Request) -> LLMRouter:
+    router: LLMRouter = request.app.state.llm_router
+    return router
 
 
 DbSession = Annotated[Session, Depends(get_db)]

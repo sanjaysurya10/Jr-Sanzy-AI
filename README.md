@@ -4,7 +4,7 @@ Personal AI assistant: one FastAPI backend and one Next.js dashboard that runs o
 laptop and on the iPhone as a PWA. Full spec in [docs/PRD.md](docs/PRD.md); rules for
 Claude Code in [CLAUDE.md](CLAUDE.md); decisions in [docs/decisions/](docs/decisions/).
 
-Status: Phases 0-5 done (deployed). Phase 6 (installable app and push notifications) built; iPhone check pending. See PRD section 9 and [docs/PROCESS_LOG.md](docs/PROCESS_LOG.md).
+Status: Phases 0-5 done (deployed). Phase 6 (installable app and push notifications) and Phase 7 (model router, budget controller, usage) built; the iPhone check and a real Gemini call are pending. See PRD section 9 and [docs/PROCESS_LOG.md](docs/PROCESS_LOG.md).
 
 ## Backend
 

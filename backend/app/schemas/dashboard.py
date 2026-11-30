@@ -5,6 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
 
 from app.schemas.tasks import TaskRead
+from app.schemas.usage import UsageSnapshot
 
 
 class Greeting(BaseModel):
@@ -42,3 +43,4 @@ class DashboardRead(BaseModel):
     greeting: Greeting
     tasks_by_priority: TasksByPriority
     activity: list[ActivityRead]
+    usage: UsageSnapshot
