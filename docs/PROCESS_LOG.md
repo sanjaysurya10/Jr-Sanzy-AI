@@ -402,8 +402,35 @@ Done when:
 - [ ] Test notification arrives on the iPhone.
 - [ ] Same tasks visible on laptop and iPhone; a change on one shows on the other after refresh.
 
+## 2026-11-30 -- Supabase restricted the project (egress quota)
+
+What happened: while trying to delete and recreate the user (forgotten password), Supabase
+refused with "Service for this project is restricted ... exceed_egress_quota". Checked from
+outside: Supabase Auth endpoints (`/auth/v1/health`, `/auth/v1/settings`, JWKS) all return
+HTTP 402, so nobody can sign in and the backend cannot verify tokens. The backend's database
+connection through the pooler still works (`/api/v1/health` reports `db: ok`) and the Vercel
+site still loads.
+
+Correction to the earlier advice: it said the over-quota banner should clear after Dockcast was
+paused. That was wrong. Egress is cumulative for the billing cycle (14.5 GB used of 5 GB since
+2 Nov); pausing stops new usage but does not reduce what is already counted. The restriction
+lifts when the cycle resets (the Usage page showed 2 Nov to 2 Dec 2026), or if the plan is
+upgraded.
+
+Consequences: no sign-in, no Phase 6 push test, and no user changes until the restriction lifts.
+No data was lost; the delete never went through, so the user row still exists.
+
+Options put to the user (none involve paying): wait for the reset on or around 2 December, or
+move Jr Sanzy to a new free Supabase organisation (new project, re-run migrations, update the
+Render and Vercel settings). Upgrading to Pro ($25 a month) is ruled out by COST-1.
+
+Lesson for ADR 0002: Supabase free quotas are per organisation and cumulative per cycle, and a
+restriction blocks Auth admin actions and token verification, not only new projects. Keep
+unrelated projects out of the organisation that hosts Jr Sanzy.
+
 ## Blockers
 
-- Phase 6 needs the user: add the three VAPID variables on Render, merge and deploy, then the
-  iPhone steps in docs/DEPLOY.md.
-- Quota banner on Supabase should be gone after Dockcast was paused; unconfirmed.
+- Supabase project restricted (HTTP 402 on Auth) until the egress quota resets (about 2 December)
+  or the project moves to another free organisation. Blocks sign-in and the Phase 6 push test.
+- User forgot the Jr Sanzy password; fix is to recreate the Supabase user once Auth is available.
+- Phase 6 needs the user's iPhone for the install and push checks.

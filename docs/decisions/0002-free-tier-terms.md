@@ -40,6 +40,8 @@ Source: https://supabase.com/pricing
 - Quotas are per organisation, shared by every active project in it. On 2026-11-23 another
   project (Dockcast, 473 MB) pushed the organisation over its egress and database limits,
   which could restrict Jr Sanzy too (Fair Use Policy, requests answered with 402).
+  Pausing that project did not help: egress already counted this cycle stays counted, and by
+  2026-11-30 the Jr Sanzy project was restricted (Auth answered HTTP 402) until the cycle resets.
 - No managed daily backups on the free plan (Pro has 7 days), hence the weekly `pg_dump`
   in PRD 10.4.
 
