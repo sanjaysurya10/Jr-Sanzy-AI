@@ -442,7 +442,7 @@ No hard spending limit exists because no paid provider exists yet.
 
 Done when:
 - [x] Unit tests cover every branch in `router.py` and `budget.py` (100% line and branch).
-- [ ] A real Gemini call from the debug script logs a usage row (needs the user's key).
+- [x] A real Gemini call from the debug script logs a usage row (verified 2026-12-01: ok via gemini-3.5-flash-lite, 296 in / 206 out, EUR 0.00; `--sensitive` was refused with NO_ELIGIBLE_PROVIDER and logged).
 - [x] With budget 0, a call to a paid-only chain is blocked and logged as blocked (tested).
 - [x] Hard limit in any paid provider console, or no paid provider yet (none yet; see ADR 0003).
 
