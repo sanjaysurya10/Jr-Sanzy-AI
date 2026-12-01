@@ -51,7 +51,7 @@ export function TaskRow({ task }: TaskRowProps) {
                 type="button"
                 onClick={() => deleteTask.mutate(task.id)}
                 disabled={deleteTask.isPending}
-                className="min-h-11 rounded-md px-3 text-sm font-semibold text-red-700 hover:underline dark:text-red-300"
+                className="min-h-11 rounded-md px-3 text-sm font-semibold text-critical hover:underline"
               >
                 Confirm delete
               </button>
@@ -73,7 +73,7 @@ export function TaskRow({ task }: TaskRowProps) {
             </button>
           )}
           {deleteTask.isError ? (
-            <span role="alert" className="text-xs text-red-700 dark:text-red-300">
+            <span role="alert" className="text-xs text-critical">
               {deleteTask.error.message}
             </span>
           ) : null}

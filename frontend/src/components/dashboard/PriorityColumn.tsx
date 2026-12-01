@@ -18,23 +18,23 @@ interface PriorityStyle {
 const PRIORITY_STYLES: Record<TaskPriority, PriorityStyle> = {
   critical: {
     emptyMessage: "Nothing critical. Good.",
-    container: "border-t-red-600 bg-red-50 dark:border-t-red-500 dark:bg-red-950/40",
-    heading: "text-red-800 dark:text-red-300",
+    container: "border-t-critical bg-critical/10",
+    heading: "text-critical",
   },
   high: {
     emptyMessage: "No high-priority tasks.",
-    container: "border-t-orange-500 bg-surface",
-    heading: "text-orange-800 dark:text-orange-300",
+    container: "border-t-high bg-surface",
+    heading: "text-high",
   },
   normal: {
     emptyMessage: "No normal-priority tasks.",
-    container: "border-t-blue-600 bg-surface dark:border-t-blue-500",
-    heading: "text-blue-800 dark:text-blue-300",
+    container: "border-t-accent bg-surface",
+    heading: "text-accent",
   },
   low: {
     emptyMessage: "No low-priority tasks.",
-    container: "border-t-green-600 bg-surface dark:border-t-green-500",
-    heading: "text-green-800 dark:text-green-300",
+    container: "border-t-ok bg-surface",
+    heading: "text-ok",
   },
 };
 
@@ -66,7 +66,7 @@ export function PriorityColumn({
   return (
     <section
       aria-labelledby={headingId}
-      className={`min-w-0 rounded-lg border border-border border-t-4 ${style.container}`}
+      className={`min-w-0 rounded-xl border border-border border-t-4 ${style.container}`}
     >
       <h3 id={headingId} className={`text-sm font-semibold ${style.heading}`}>
         <button

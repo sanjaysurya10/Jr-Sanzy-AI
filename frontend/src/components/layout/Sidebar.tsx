@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { NavIcon } from "@/components/layout/NavIcon";
 import { SIDEBAR_ITEMS, isActivePath } from "@/components/layout/navigation";
+import { Orb } from "@/components/ui/Orb";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -12,10 +13,8 @@ export function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-16 flex-col border-r border-border bg-surface md:flex lg:w-56">
       <div className="flex h-14 items-center justify-center border-b border-border px-4 lg:justify-start">
-        <span className="text-base font-semibold lg:hidden" aria-hidden="true">
-          JS
-        </span>
-        <span className="sr-only text-base font-semibold lg:not-sr-only">Jr Sanzy</span>
+        <Orb size={30} />
+        <span className="sr-only text-base font-semibold lg:not-sr-only lg:ml-3">Jr Sanzy</span>
       </div>
       <nav aria-label="Main" className="flex-1 overflow-y-auto p-2">
         <ul className="flex flex-col gap-1">

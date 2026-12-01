@@ -4,6 +4,7 @@ import { BackendStatus } from "@/components/layout/BackendStatus";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { TodayDate } from "@/components/layout/TodayDate";
+import { Orb } from "@/components/ui/Orb";
 
 interface HeaderProps {
   pendingDecisionCount: number;
@@ -18,9 +19,12 @@ export function Header({ pendingDecisionCount }: HeaderProps) {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
       <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
-        <div className="min-w-0">
-          <p className="text-base font-semibold md:hidden">Jr Sanzy</p>
-          <TodayDate />
+        <div className="flex min-w-0 items-center gap-3">
+          <Orb state={pendingDecisionCount > 0 ? "alert" : "idle"} size={32} />
+          <div className="min-w-0">
+            <p className="text-base font-semibold md:hidden">Jr Sanzy</p>
+            <TodayDate />
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <BackendStatus />
@@ -33,7 +37,7 @@ export function Header({ pendingDecisionCount }: HeaderProps) {
             {pendingDecisionCount > 0 ? (
               <span
                 aria-hidden="true"
-                className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1 text-xs font-semibold text-white"
+                className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-critical px-1 text-xs font-semibold text-background"
               >
                 {pendingDecisionCount}
               </span>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
+import { Orb } from "@/components/ui/Orb";
 import { getSupabase } from "@/lib/supabase";
 
 const INPUT_CLASSES =
@@ -38,10 +39,13 @@ export function LoginForm() {
   return (
     <form
       onSubmit={(event) => void handleSubmit(event)}
-      className="w-full max-w-sm rounded-lg border border-border bg-surface p-6"
+      className="w-full max-w-sm rounded-2xl border border-border bg-surface p-6"
     >
-      <h1 className="text-xl font-semibold">Jr Sanzy</h1>
-      <p className="mt-1 text-sm text-muted">Sign in to continue.</p>
+      <div className="flex flex-col items-center text-center">
+        <Orb size={88} />
+        <h1 className="mt-3 text-xl font-semibold">Jr Sanzy</h1>
+        <p className="mt-1 text-sm text-muted">Sign in to continue.</p>
+      </div>
 
       <label className="mt-4 block text-sm font-medium">
         Email
@@ -67,7 +71,7 @@ export function LoginForm() {
       </label>
 
       {errorMessage !== null ? (
-        <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="mt-3 text-sm text-critical">
           {errorMessage}
         </p>
       ) : null}

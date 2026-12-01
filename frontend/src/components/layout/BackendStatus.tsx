@@ -8,13 +8,13 @@ export function BackendStatus() {
   const { isPending, isError } = useHealth();
 
   let label = "Backend: OK";
-  let dotClasses = "bg-green-600 dark:bg-green-400";
+  let dotClasses = "bg-ok";
   if (isPending) {
     label = "Backend: checking…";
     dotClasses = "bg-muted";
   } else if (isError) {
     label = "Backend: unreachable";
-    dotClasses = "bg-red-600 dark:bg-red-400";
+    dotClasses = "bg-critical";
   }
 
   return (

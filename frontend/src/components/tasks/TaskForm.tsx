@@ -102,7 +102,7 @@ export function TaskForm({
         />
       </label>
       {errorMessage !== null ? (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300 sm:col-span-2">
+        <p role="alert" className="text-sm text-critical sm:col-span-2">
           {errorMessage}
         </p>
       ) : null}

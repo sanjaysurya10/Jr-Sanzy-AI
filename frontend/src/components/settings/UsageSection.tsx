@@ -66,7 +66,7 @@ function SummaryFigures({ summary }: { summary: UsageSummaryRead }) {
       {summary.pricing_is_stale ? (
         <p
           role="alert"
-          className="mt-3 rounded-md border border-border px-3 py-2 text-sm text-red-700 dark:text-red-300"
+          className="mt-3 rounded-md border border-border px-3 py-2 text-sm text-critical"
         >
           Model prices were last checked on {summary.pricing_last_verified}.
           Check the provider&apos;s pricing page and update the prices before

@@ -81,7 +81,7 @@ export function BudgetForm({
         </p>
       ) : null}
       {updateBudget.isError ? (
-        <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="mt-3 text-sm text-critical">
           {updateBudget.error.message}
         </p>
       ) : null}

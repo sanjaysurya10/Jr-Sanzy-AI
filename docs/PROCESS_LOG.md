@@ -453,3 +453,19 @@ Done when:
 - Phase 6 needs the user's iPhone and the three VAPID variables on Render (added).
 - Phase 7 needs the user's Gemini API key for the real-call check.
 - Open decision: voice transcripts on free-tier models or treated as sensitive (before Phase 7b).
+
+## 2026-12-01 -- UI redesign: cyan command-center look (branch phase-ui-redesign)
+
+User-requested, not a PRD phase. Design agreed from concept figures: futuristic HUD style, follows the
+phone's dark/light setting, cyan accent, persistent assistant orb, subtle HUD detail, phone first.
+
+Built:
+- Theme tokens in `globals.css` (light and dark, plus critical/high/ok status colors); hardcoded
+  red/orange/green/blue classes replaced with tokens.
+- `Orb` component (idle, thinking, listening, alert; reduced-motion respected). Shown in the header
+  (alert when decisions pending), sidebar and login.
+- Restyled login, header, sidebar, cards, priority columns; added an iPhone install guide to Settings.
+
+Verified: eslint, `tsc --noEmit`, 145 tests pass; login checked in dark and light in the browser.
+NOT verified: signed-in screens (Supabase sign-in restricted until about 2 Dec).
+Not built: quick-capture bar and orb tap action (need Phase 7b/8 features); a laptop mockup.

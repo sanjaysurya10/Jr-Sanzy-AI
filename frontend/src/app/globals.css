@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f6f8;
+  --background: #f3f6fb;
   --surface: #ffffff;
-  --foreground: #16181d;
-  --muted: #566070;
-  --border: #dfe3e9;
-  --accent: #3344c2;
+  --foreground: #0e1726;
+  --muted: #586783;
+  --border: #d5deec;
+  --accent: #0a7a99;
+  --accent-soft: #ddf3f9;
+  --critical: #c42a42;
+  --high: #a86400;
+  --ok: #13804f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0d0f13;
-    --surface: #171a20;
-    --foreground: #eceef2;
-    --muted: #a1a9b7;
-    --border: #2b303a;
-    --accent: #a5b0ff;
+    --background: #0a0f1a;
+    --surface: #121a2b;
+    --foreground: #e6edf7;
+    --muted: #8d9bb5;
+    --border: #223049;
+    --accent: #3dd9f5;
+    --accent-soft: #0f2f3b;
+    --critical: #ff6b7a;
+    --high: #f5b23d;
+    --ok: #4ade9a;
   }
 }
 
@@ -27,6 +35,10 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-critical: var(--critical);
+  --color-high: var(--high);
+  --color-ok: var(--ok);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -39,4 +51,54 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+@keyframes orb-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1);
+  }
+}
+
+.orb-pulse-ring {
+  transform-origin: 50px 50px;
+  animation: orb-pulse 2.4s ease-out infinite;
+}
+
+.orb-spin-ring {
+  transform-origin: 50px 50px;
+  animation: orb-spin 3s linear infinite;
+}
+
+.orb-core {
+  transform-origin: 50px 50px;
+  animation: orb-breathe 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-pulse-ring,
+  .orb-spin-ring,
+  .orb-core {
+    animation: none;
+  }
 }

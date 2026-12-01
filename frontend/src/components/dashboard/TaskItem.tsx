@@ -46,7 +46,7 @@ export function TaskItem({ task, showPriority = false, actions }: TaskItemProps)
             {showPriority ? <span className="mr-2 font-medium">{PRIORITY_LABELS[task.priority]}</span> : null}
             {task.due_at !== null ? `Due ${formatDue(task.due_at)}` : null}
             {task.is_overdue ? (
-              <span className="ml-2 font-semibold text-red-700 dark:text-red-300">Overdue</span>
+              <span className="ml-2 font-semibold text-critical">Overdue</span>
             ) : null}
           </p>
         ) : null}
