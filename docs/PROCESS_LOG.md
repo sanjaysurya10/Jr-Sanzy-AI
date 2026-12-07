@@ -543,7 +543,7 @@ Built:
 
 Verified: ruff, mypy, backend and frontend tests, build; all Google calls are faked.
 NOT verified: a real Google sign-in or mailbox, signed-in screens in a browser, the cron schedule.
-Migration 0006 not yet applied on Supabase. Google Cloud setup is the user's step (README).
+Migration 0006 applied on Supabase before the merge. Google Cloud setup is the user's step (README).
 
 Done when:
 - [ ] A real job email becomes a pending decision; approving creates a task (faked Google only).
