@@ -574,3 +574,5 @@ Gaps and blockers:
 - The "AI budget reached" push is not held during quiet hours (FR-NOTIF-5).
 - SEC-9 names slowapi; the existing in-memory limiter is used instead. No gitleaks hook.
   Both need approval as new dependencies.
+
+Migration 0007 applied on Supabase (RLS on, no policies, verified) and the branch merged into main on 2026-12-07, with the user's OK.
