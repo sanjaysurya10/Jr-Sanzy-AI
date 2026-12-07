@@ -478,3 +478,5 @@ Not built: quick-capture bar and orb tap action (need Phase 7b/8 features); a la
 - Fixed a double orb on laptop (77f4a8e, merged).
 - Still open for Phase 6: same tasks visible on laptop and iPhone.
 - Noticed: the app and notification icons are still the old blue "JS", not the new cyan theme.
+- Replaced the blue "JS" icons and favicon with the cyan orb; manifest and offline page colors match
+  the theme; shell cache bumped to v2. 145 tests and build pass; not yet seen on a device.
