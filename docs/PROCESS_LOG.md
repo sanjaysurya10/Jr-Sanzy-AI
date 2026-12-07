@@ -550,3 +550,27 @@ Done when:
 - [x] Rejected items are stored with user_label = rejected (tested).
 - [x] With budget 0, only job-alert emails reach a free tier (tested).
 - [x] Expired refresh token marks needs_reconnect and shows a banner (state tested).
+
+## 2026-12-07 -- Phases 10 and 11: wake, briefing, greeting, history, hardening (branch phase-10-briefing)
+
+Built: migration 0007 (wake_events, briefings, RLS on); wake rules, daily briefing with rule-based
+fallback, voice briefing commands; `desktop/` greeter; briefing-fallback and retention-cleanup jobs;
+History page; profile, wake and quiet-hour settings; data export and deletion; Dependabot; README.
+
+Verified: backend ruff, mypy and 472 tests; frontend lint, tsc, 157 tests and build.
+Not verified: the PowerShell scripts (not run or syntax-checked; the check was blocked by the
+permission classifier); signed-in screens in a browser; migration 0007 on Supabase; coverage figure.
+
+Decisions:
+- Briefing generation is not cancelled at the 20 s greeting limit, so usage is always recorded.
+- Email-sourced task titles are replaced in the AI briefing prompt (rule 7).
+
+Done when, Phase 10: wake rules, the 5 a.m. case, the fallback briefing and the once-a-day greeting
+are covered by tests; Sleep Focus off on a real phone and the laptop cases are not yet checked.
+Done when, Phase 11: not met -- section 1.5 metrics need two weeks of use; screenshots and demo
+video are missing; no full secrets scan of history.
+
+Gaps and blockers:
+- The "AI budget reached" push is not held during quiet hours (FR-NOTIF-5).
+- SEC-9 names slowapi; the existing in-memory limiter is used instead. No gitleaks hook.
+  Both need approval as new dependencies.

@@ -24,7 +24,8 @@ from app.models.user import User
 from app.schemas.assistant import AssistantReply, Intent, VoiceIntent
 from app.schemas.food import FoodEstimate
 from app.schemas.tasks import TaskCreate, TaskUpdate
-from app.services import food_service, task_service, voice_rules
+from app.services import briefing_service, food_service, task_service, voice_rules
+from app.services.notification_service import NotificationService
 
 MINIMUM_CONFIDENCE = 0.6
 UNDO_WINDOW = timedelta(minutes=10)
@@ -39,10 +40,7 @@ MAX_TITLE_LENGTH = 200
 SPOKEN_TASK_COUNT = 3
 
 IN_PROGRESS_REPLY = "I'm still working on that one."
-NOT_AVAILABLE_REPLIES = {
-    Intent.GET_BRIEFING: "Briefings aren't ready yet. Ask me what's on today.",
-    Intent.GENERATE_BRIEFING: "Briefings aren't ready yet. Ask me what's on today.",
-}
+NO_BRIEFING_REPLY = "There is no briefing yet today."
 FOOD_FAILED_REPLY = "I couldn't estimate that food right now."
 UNKNOWN_REPLY = "I didn't catch that. Do you want to add a task or hear what's on today?"
 AI_DOWN_REPLY = "AI isn't available right now. Say add task, or ask what's on today."
@@ -258,7 +256,12 @@ def _act(
         return _list_today(db, user=user, local_now=local_now)
     if intent.intent == Intent.LOG_FOOD_TEXT:
         return _log_food(db, user=user, food=food, said=said)
-    return _Outcome(NOT_AVAILABLE_REPLIES[intent.intent])
+    if intent.intent in (Intent.GET_BRIEFING, Intent.GENERATE_BRIEFING):
+        briefing = briefing_service.current(db, user_id=user.id, day=local_now.date())
+        if briefing is None:
+            return _Outcome(NO_BRIEFING_REPLY)
+        return _Outcome(briefing.headline, reply_detail=briefing.full_text)
+    return _Outcome(UNKNOWN_REPLY)
 
 
 def _finish(
@@ -317,6 +320,18 @@ async def handle_message(
         return _to_reply(message)
     try:
         intent, used_ai = await _interpret(llm, user_id=user.id, command=text, local_now=local_now)
+        if intent.intent in (Intent.GET_BRIEFING, Intent.GENERATE_BRIEFING) and (
+            intent.confidence >= MINIMUM_CONFIDENCE
+        ):
+            # Asking for a briefing writes one if today has none; "generate" rewrites it.
+            await briefing_service.generate(
+                db,
+                llm,
+                NotificationService([]),
+                user=user,
+                trigger="manual",
+                replace=intent.intent == Intent.GENERATE_BRIEFING,
+            )
         food: FoodEstimate | None = None
         if intent.intent == Intent.LOG_FOOD_TEXT and intent.confidence >= MINIMUM_CONFIDENCE:
             try:

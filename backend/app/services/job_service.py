@@ -6,12 +6,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.crypto import TokenCipher
-from app.core.time import utc_now
+from app.core.time import to_user_local, utc_now
 from app.llm.router import LLMRouter
 from app.models.integration_token import IntegrationToken
 from app.models.job_run import JobRun
 from app.models.user import User
-from app.services import decision_service, email_sync_service, gmail_service
+from app.models.user_settings import UserSettings
+from app.services import (
+    briefing_service,
+    decision_service,
+    email_sync_service,
+    gmail_service,
+    retention_service,
+)
 from app.services.gmail_client import GmailClient, GmailError
 from app.services.notification_service import NotificationService
 
@@ -78,3 +85,39 @@ async def sync_email(
                 error = type(failure).__name__
         email_sync_service.send_notices(db, notifier, user=user, token=token, now=utc_now())
     return _record(db, name="email-sync", started=started, counts=counts, error=error)
+
+
+def clean_up(db: Session) -> JobRun:
+    started = utc_now()
+    counts = retention_service.clean_up(db, now=started)
+    return _record(db, name="retention-cleanup", started=started, counts=counts, error=None)
+
+
+async def briefing_fallback(
+    db: Session, llm: LLMRouter, notifier: NotificationService, *, now: datetime | None = None
+) -> JobRun:
+    """For everyone whose fallback time has passed and who has no briefing today."""
+    started = now or utc_now()
+    counts = {"generated": 0}
+    rows = db.execute(
+        select(User, UserSettings.briefing_fallback_time).join(
+            UserSettings, UserSettings.user_id == User.id
+        )
+    ).all()
+    for user, fallback_time in rows:
+        local = to_user_local(started, user.timezone)
+        if local.time() < fallback_time:
+            continue
+        if briefing_service.current(db, user_id=user.id, day=local.date()) is not None:
+            continue
+        await briefing_service.generate(db, llm, notifier, user=user, trigger="fallback_job")
+        counts["generated"] += 1
+    return _record(db, name="briefing-fallback", started=started, counts=counts, error=None)
+
+
+def latest_runs(db: Session) -> list[JobRun]:
+    """The last run of each job (FR-JOB-4). Counts only, never anyone's data."""
+    statement = (
+        select(JobRun).distinct(JobRun.job_name).order_by(JobRun.job_name, JobRun.started_at.desc())
+    )
+    return list(db.scalars(statement))

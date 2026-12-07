@@ -9,6 +9,7 @@ import { DecisionCentre } from "@/components/dashboard/DecisionCentre";
 import { FoodSummary } from "@/components/dashboard/FoodSummary";
 import { PriorityBoard } from "@/components/dashboard/PriorityBoard";
 import { UsageWidget } from "@/components/dashboard/UsageWidget";
+import { useGenerateBriefing } from "@/hooks/useAccount";
 import { useDashboard } from "@/hooks/useDashboard";
 
 function DashboardSkeleton() {
@@ -31,6 +32,7 @@ function DashboardSkeleton() {
 
 export function DashboardView() {
   const { data, isPending, isError, error, refetch } = useDashboard();
+  const generateBriefing = useGenerateBriefing();
 
   if (isPending) {
     return <DashboardSkeleton />;
@@ -69,7 +71,12 @@ export function DashboardView() {
         </p>
       ) : null}
       <AssistantCard />
-      <BriefingCard briefing={null} />
+      <BriefingCard
+        briefing={data.briefing}
+        onGenerate={() => generateBriefing.mutate()}
+        isGenerating={generateBriefing.isPending}
+        errorMessage={generateBriefing.error?.message}
+      />
       <PriorityBoard groups={data.tasks_by_priority} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <DecisionCentre

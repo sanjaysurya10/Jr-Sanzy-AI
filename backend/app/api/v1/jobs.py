@@ -32,3 +32,17 @@ async def email_sync(
 @router.post("/decisions-expire", response_model=JobResult)
 def decisions_expire(db: DbSession) -> JobResult:
     return JobResult.model_validate(job_service.expire_decisions(db))
+
+
+@router.post("/briefing-fallback", response_model=JobResult)
+async def briefing_fallback(
+    db: DbSession,
+    llm: LlmRouterDep,
+    notifier: Annotated[NotificationService, Depends(get_notification_service)],
+) -> JobResult:
+    return JobResult.model_validate(await job_service.briefing_fallback(db, llm, notifier))
+
+
+@router.post("/retention-cleanup", response_model=JobResult)
+def retention_cleanup(db: DbSession) -> JobResult:
+    return JobResult.model_validate(job_service.clean_up(db))

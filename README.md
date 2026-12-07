@@ -4,7 +4,42 @@ Personal AI assistant: one FastAPI backend and one Next.js dashboard that runs o
 laptop and on the iPhone as a PWA. Full spec in [docs/PRD.md](docs/PRD.md); rules for
 Claude Code in [CLAUDE.md](CLAUDE.md); decisions in [docs/decisions/](docs/decisions/).
 
-Status: Phases 0-5 done (deployed). Phase 6 (installable app and push notifications) and Phase 7 (model router, budget controller, usage) built; the iPhone check and a real Gemini call are pending. See PRD section 9 and [docs/PROCESS_LOG.md](docs/PROCESS_LOG.md).
+Status: Phases 0-11 built. Checks on real devices are pending; see PRD section 9 and
+[docs/PROCESS_LOG.md](docs/PROCESS_LOG.md).
+
+## What it does
+
+- Tasks by priority, with voice and text commands (Siri Shortcut or the dashboard).
+- Food logging from a photo, with daily calorie and protein targets.
+- Read-only Gmail triage that proposes tasks; nothing changes until you approve it.
+- A morning briefing when your phone or laptop shows you are up, with a spoken laptop greeting.
+- History, data export and account deletion.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  phone[iPhone PWA and Shortcuts] --> api
+  laptop[Browser and PowerShell greeter] --> api
+  web[Next.js on Vercel] --> api
+  cron[GitHub Actions jobs] --> api
+  api[FastAPI on Render] --> db[(Supabase Postgres and Auth)]
+  api --> router[LLM router and budget check] --> ai[Gemini or Claude]
+  api --> gmail[Gmail, read only]
+  api --> push[Web push]
+```
+
+All business logic is in FastAPI; the frontend only renders and calls `/api/v1`.
+
+## Cost and privacy
+
+- Hosting uses free tiers. The AI budget starts at 0 EUR, and cost is checked before every call.
+- Email content never goes to a free-tier AI provider. The briefing sends task titles, counts and
+  dates, and replaces titles that came from email with a generic phrase.
+- Food photos are sent to the AI provider to be read and are not stored.
+- Email snippets and voice transcripts are deleted after 30 days, usage and history after 12
+  months. Settings, **Your data** exports or deletes everything. The sign-in itself stays in
+  Supabase Auth until you delete it there.
 
 ## Backend
 
@@ -116,3 +151,40 @@ Enter these values only on Google, Render and GitHub. Never put them in the repo
 In testing mode Google ends the permission after about 7 days; Jr Sanzy then asks you to connect
 again. With a zero AI budget, only emails from your job-alert addresses are read by the AI; all
 others are scored by rules.
+
+## Wake signals (iPhone automations)
+
+Create a key with **Wake signals** in Settings. In the Shortcuts app, open **Automation** and add
+three automations, each set to **Run Immediately**:
+
+| When | `signal_type` |
+| --- | --- |
+| Sleep Focus turns on | `sleep_focus_on` |
+| Sleep Focus turns off | `sleep_focus_off` |
+| Your alarm is stopped | `alarm_stopped` |
+
+Each has one **Get Contents of URL** action: `https://<your Render backend>/api/v1/wake/signal`,
+method `POST`, header `X-API-Key` = your wake key, JSON body with `signal_type` as in the table.
+
+A signal before your earliest wake time (05:30) or after a very short night is only tentative, so a
+5 a.m. phone call does not start your day. If no wake is confirmed, the briefing is written at
+10:00. Change these in Settings, **Wake and briefing**.
+
+## Laptop greeting (Windows)
+
+Create another **Wake signals** key, then in PowerShell, from the repository folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\desktop\install-greeter.ps1
+```
+
+It asks for the key once and stores it encrypted for your Windows account in `%APPDATA%\JrSanzy`.
+Check `api_url` in `config.json` there. At your first logon or unlock of the day it speaks a
+greeting with the briefing headline and opens the dashboard. Failures add a line to `greeter.log`.
+Remove it with `desktop\uninstall-greeter.ps1`.
+
+## Scheduled jobs
+
+[.github/workflows/jobs.yml](.github/workflows/jobs.yml) checks email, expires old proposals,
+writes late briefings and cleans old data. It needs the `JOB_SECRET` secret and `BACKEND_URL`
+variable described above. GitHub may start a scheduled run late.

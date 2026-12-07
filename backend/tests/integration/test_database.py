@@ -30,6 +30,8 @@ EXPECTED_TABLES = {
     "decisions",
     "email_items",
     "job_runs",
+    "wake_events",
+    "briefings",
 }
 
 

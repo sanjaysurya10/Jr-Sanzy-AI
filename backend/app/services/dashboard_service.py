@@ -6,6 +6,7 @@ from app.core.time import greeting_period, to_user_local
 from app.models.decision import DecisionStatus
 from app.models.task import TaskPriority
 from app.models.user import User
+from app.schemas.briefing import BriefingRead
 from app.schemas.dashboard import (
     ActivityRead,
     DashboardRead,
@@ -15,6 +16,7 @@ from app.schemas.dashboard import (
 )
 from app.services import (
     activity_service,
+    briefing_service,
     decision_service,
     food_service,
     gmail_service,
@@ -42,7 +44,11 @@ def get_dashboard(db: Session, *, user: User, now: datetime) -> DashboardRead:
     pending = decision_service.list_decisions(
         db, user_id=user.id, status=DecisionStatus.PENDING, limit=3
     )
+    briefing = briefing_service.current(
+        db, user_id=user.id, day=briefing_service.today_for(user, now)
+    )
     return DashboardRead(
+        briefing=BriefingRead.model_validate(briefing) if briefing else None,
         pending_decision_count=decision_service.pending_count(db, user_id=user.id),
         decisions=[decision_service.to_read(decision) for decision in pending],
         gmail_needs_reconnect=bool(gmail and gmail.status == gmail_service.NEEDS_RECONNECT),

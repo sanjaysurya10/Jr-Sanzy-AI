@@ -51,6 +51,7 @@ export function ApiKeysSection() {
         >
           <option value="assistant:write">Siri commands</option>
           <option value="food:write">Food photos</option>
+          <option value="wake:write">Wake signals</option>
         </select>
         <button
           type="submit"

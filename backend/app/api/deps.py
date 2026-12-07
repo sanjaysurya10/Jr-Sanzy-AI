@@ -132,3 +132,4 @@ def _key_or_user(scope: str) -> Callable[..., User]:
 
 AssistantUser = Annotated[User, Depends(_key_or_user("assistant:write"))]
 FoodUser = Annotated[User, Depends(_key_or_user("food:write"))]
+WakeUser = Annotated[User, Depends(_key_or_user("wake:write"))]

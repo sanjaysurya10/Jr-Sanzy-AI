@@ -36,6 +36,25 @@ export interface paths {
         get: operations["get_me_api_v1_me_get"];
         put?: never;
         post?: never;
+        /** Delete Me */
+        delete: operations["delete_me_api_v1_me_delete"];
+        options?: never;
+        head?: never;
+        /** Update Me */
+        patch: operations["update_me_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Me */
+        get: operations["export_me_api_v1_me_export_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -531,10 +550,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/briefing-fallback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Briefing Fallback */
+        post: operations["briefing_fallback_api_v1_jobs_briefing_fallback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/retention-cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retention Cleanup */
+        post: operations["retention_cleanup_api_v1_jobs_retention_cleanup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefing/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Today */
+        get: operations["get_today_api_v1_briefing_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefing/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate */
+        post: operations["generate_api_v1_briefing_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefing/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get History */
+        get: operations["get_history_api_v1_briefing_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wake/signal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signal */
+        post: operations["signal_api_v1_wake_signal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wake/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events */
+        get: operations["events_api_v1_wake_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Activity */
+        get: operations["list_activity_api_v1_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Job Runs */
+        get: operations["job_runs_api_v1_jobs_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountDelete
+         * @description The word has to be typed (FR-SET-10).
+         */
+        AccountDelete: {
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: "DELETE";
+        };
+        /** ActivityList */
+        ActivityList: {
+            /** Items */
+            items: components["schemas"]["ActivityRead"][];
+            /** Total */
+            total: number;
+        };
         /** ActivityRead */
         ActivityRead: {
             /**
@@ -565,7 +755,7 @@ export interface components {
             /** Name */
             name: string;
             /** Scopes */
-            scopes: ("assistant:write" | "food:write")[];
+            scopes: ("assistant:write" | "food:write" | "wake:write")[];
         };
         /** ApiKeyCreated */
         ApiKeyCreated: {
@@ -674,6 +864,41 @@ export interface components {
             /** Eaten At */
             eaten_at?: string | null;
         };
+        /** BriefingList */
+        BriefingList: {
+            /** Items */
+            items: components["schemas"]["BriefingRead"][];
+        };
+        /** BriefingRead */
+        BriefingRead: {
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Headline */
+            headline: string;
+            /** Bullets */
+            bullets: string[];
+            /** Full Text */
+            full_text: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ai" | "fallback";
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** BriefingToday */
+        BriefingToday: {
+            briefing: components["schemas"]["BriefingRead"] | null;
+        };
         /** BudgetRead */
         BudgetRead: {
             /** Daily Limit Eur */
@@ -743,6 +968,7 @@ export interface components {
             decisions: components["schemas"]["DecisionRead"][];
             /** Gmail Needs Reconnect */
             gmail_needs_reconnect: boolean;
+            briefing: components["schemas"]["BriefingRead"] | null;
         };
         /**
          * DecisionApprove
@@ -1039,6 +1265,27 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** JobRunList */
+        JobRunList: {
+            /** Items */
+            items: components["schemas"]["JobRunRead"][];
+        };
+        /** JobRunRead */
+        JobRunRead: {
+            /** Job Name */
+            job_name: string;
+            /** Status */
+            status: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Counts */
+            counts: {
+                [key: string]: unknown;
+            };
+        };
         /** MeRead */
         MeRead: {
             /**
@@ -1052,6 +1299,13 @@ export interface components {
             display_name: string | null;
             /** Timezone */
             timezone: string;
+        };
+        /** MeUpdate */
+        MeUpdate: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Timezone */
+            timezone?: string | null;
         };
         /**
          * MessageChannel
@@ -1110,6 +1364,30 @@ export interface components {
             email_filters: components["schemas"]["EmailFilters"];
             /** Relevance Threshold */
             relevance_threshold: number;
+            /**
+             * Earliest Wake Time
+             * Format: time
+             */
+            earliest_wake_time: string;
+            /** Min Sleep Hours */
+            min_sleep_hours: number;
+            /**
+             * Briefing Fallback Time
+             * Format: time
+             */
+            briefing_fallback_time: string;
+            /**
+             * Quiet Start
+             * Format: time
+             */
+            quiet_start: string;
+            /**
+             * Quiet End
+             * Format: time
+             */
+            quiet_end: string;
+            /** Laptop Greeting Enabled */
+            laptop_greeting_enabled: boolean;
         };
         /**
          * SettingsUpdate
@@ -1124,7 +1402,24 @@ export interface components {
             email_filters?: components["schemas"]["EmailFilters"] | null;
             /** Relevance Threshold */
             relevance_threshold?: number | null;
+            /** Earliest Wake Time */
+            earliest_wake_time?: string | null;
+            /** Min Sleep Hours */
+            min_sleep_hours?: number | null;
+            /** Briefing Fallback Time */
+            briefing_fallback_time?: string | null;
+            /** Quiet Start */
+            quiet_start?: string | null;
+            /** Quiet End */
+            quiet_end?: string | null;
+            /** Laptop Greeting Enabled */
+            laptop_greeting_enabled?: boolean | null;
         };
+        /**
+         * SignalType
+         * @enum {string}
+         */
+        SignalType: "sleep_focus_on" | "sleep_focus_off" | "alarm_stopped" | "manual" | "laptop_logon" | "laptop_unlock";
         /** SyncResult */
         SyncResult: {
             /**
@@ -1370,6 +1665,66 @@ export interface components {
             /** Public Key */
             public_key: string;
         };
+        /** WakeEventList */
+        WakeEventList: {
+            /** Items */
+            items: components["schemas"]["WakeEventRead"][];
+            /** Typical Wake Time */
+            typical_wake_time: string | null;
+        };
+        /** WakeEventRead */
+        WakeEventRead: {
+            signal_type: components["schemas"]["SignalType"];
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            status: components["schemas"]["WakeStatus"];
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * WakeResult
+         * @description The last four fields are filled only when include_greeting is true (FR-DESK-2).
+         */
+        WakeResult: {
+            status: components["schemas"]["WakeStatus"];
+            /** Reason */
+            reason: string;
+            /**
+             * Should Speak
+             * @default false
+             */
+            should_speak: boolean;
+            /** Greeting Text */
+            greeting_text?: string | null;
+            /** Briefing Headline */
+            briefing_headline?: string | null;
+            /** Dashboard Url */
+            dashboard_url?: string | null;
+        };
+        /** WakeSignal */
+        WakeSignal: {
+            signal_type: components["schemas"]["SignalType"];
+            /** Occurred At */
+            occurred_at?: string | null;
+            /**
+             * Include Greeting
+             * @default false
+             */
+            include_greeting: boolean;
+        };
+        /**
+         * WakeStatus
+         * @enum {string}
+         */
+        WakeStatus: "sleep" | "tentative" | "confirmed" | "ignored";
     };
     responses: never;
     parameters: never;
@@ -1415,6 +1770,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeRead"];
+                };
+            };
+        };
+    };
+    delete_me_api_v1_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDelete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_me_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_me_api_v1_me_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -2493,6 +2934,238 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    briefing_fallback_api_v1_jobs_briefing_fallback_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-job-secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retention_cleanup_api_v1_jobs_retention_cleanup_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-job-secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_today_api_v1_briefing_today_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingToday"];
+                };
+            };
+        };
+    };
+    generate_api_v1_briefing_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingRead"];
+                };
+            };
+        };
+    };
+    get_history_api_v1_briefing_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingList"];
+                };
+            };
+        };
+    };
+    signal_api_v1_wake_signal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WakeSignal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WakeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    events_api_v1_wake_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WakeEventList"];
+                };
+            };
+        };
+    };
+    list_activity_api_v1_activity_get: {
+        parameters: {
+            query?: {
+                actor?: string | null;
+                action?: string | null;
+                from?: string | null;
+                to?: string | null;
+                q?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    job_runs_api_v1_jobs_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRunList"];
                 };
             };
         };

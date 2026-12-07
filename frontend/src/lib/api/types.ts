@@ -42,6 +42,12 @@ export type FoodLogRead = Schemas["FoodLogRead"];
 export type FoodLogUpdate = Schemas["FoodLogUpdate"];
 export type SettingsRead = Schemas["SettingsRead"];
 export type SettingsUpdate = Schemas["SettingsUpdate"];
+export type BriefingRead = Schemas["BriefingRead"];
+export type WakeEventList = Schemas["WakeEventList"];
+export type MeRead = Schemas["MeRead"];
+export type MeUpdate = Schemas["MeUpdate"];
+export type ActivityList = Schemas["ActivityList"];
+export type JobRunList = Schemas["JobRunList"];
 
 export type TaskPriority = TaskRead["priority"];
 export type TaskStatus = TaskRead["status"];

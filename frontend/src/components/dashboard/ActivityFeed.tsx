@@ -3,7 +3,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import type { ActivityRead } from "@/lib/api/types";
 import { formatTime } from "@/lib/format";
 
-const ACTION_LABELS: Record<string, string> = {
+export const ACTION_LABELS: Record<string, string> = {
+  "briefing.generated": "Wrote the briefing",
+  "profile.updated": "Updated the profile",
   "task.created": "Created",
   "task.completed": "Completed",
   "task.reopened": "Reopened",
@@ -21,7 +23,7 @@ const ACTION_LABELS: Record<string, string> = {
   "integration.disconnected": "Disconnected Gmail",
 };
 
-const ACTOR_LABELS: Record<string, string> = {
+export const ACTOR_LABELS: Record<string, string> = {
   user: "You",
   system: "System",
   llm_router: "AI router",

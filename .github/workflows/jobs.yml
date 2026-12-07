@@ -7,12 +7,16 @@ on:
       timezone: "Europe/Dublin"
     - cron: "40 3 * * *"
       timezone: "Europe/Dublin"
+    - cron: "*/30 5-23 * * *"
+      timezone: "Europe/Dublin"
+    - cron: "10 4 * * *"
+      timezone: "Europe/Dublin"
   workflow_dispatch:
     inputs:
       job:
         description: Which job to run
         type: choice
-        options: [email-sync, decisions-expire]
+        options: [email-sync, decisions-expire, briefing-fallback, retention-cleanup]
         default: email-sync
 
 permissions: {}
@@ -23,7 +27,7 @@ jobs:
     env:
       JOB_SECRET: ${{ secrets.JOB_SECRET }}
       BACKEND_URL: ${{ vars.BACKEND_URL }}
-      JOB: ${{ github.event.inputs.job || (github.event.schedule == '40 3 * * *' && 'decisions-expire') || 'email-sync' }}
+      JOB: ${{ github.event.inputs.job || (github.event.schedule == '40 3 * * *' && 'decisions-expire') || (github.event.schedule == '10 4 * * *' && 'retention-cleanup') || (github.event.schedule == '*/30 5-23 * * *' && 'briefing-fallback') || 'email-sync' }}
     steps:
       - name: Call the job
         run: |

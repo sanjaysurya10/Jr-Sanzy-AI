@@ -103,8 +103,6 @@ async def test_add_task_runs_immediately_and_names_the_action(
         intent_json("add_task"),
         intent_json("complete_task"),
         intent_json("unknown"),
-        intent_json("get_briefing"),
-        intent_json("generate_briefing"),
     ],
 )
 async def test_unclear_or_unavailable_commands_change_nothing(

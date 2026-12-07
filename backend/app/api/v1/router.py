@@ -1,8 +1,10 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    activity,
     api_keys,
     assistant,
+    briefing,
     dashboard,
     decisions,
     food,
@@ -14,6 +16,7 @@ from app.api.v1 import (
     settings,
     tasks,
     usage,
+    wake,
 )
 
 api_router = APIRouter()
@@ -30,3 +33,6 @@ api_router.include_router(food.router)
 api_router.include_router(decisions.router)
 api_router.include_router(gmail.router)
 api_router.include_router(jobs.router)
+api_router.include_router(briefing.router)
+api_router.include_router(wake.router)
+api_router.include_router(activity.router)

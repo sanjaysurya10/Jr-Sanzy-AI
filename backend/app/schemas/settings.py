@@ -1,3 +1,4 @@
+from datetime import time
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -37,6 +38,12 @@ class SettingsRead(BaseModel):
     career_profile: CareerProfile
     email_filters: EmailFilters
     relevance_threshold: int
+    earliest_wake_time: time
+    min_sleep_hours: float
+    briefing_fallback_time: time
+    quiet_start: time
+    quiet_end: time
+    laptop_greeting_enabled: bool
 
 
 class SettingsUpdate(BaseModel):
@@ -49,3 +56,9 @@ class SettingsUpdate(BaseModel):
     career_profile: CareerProfile | None = None
     email_filters: EmailFilters | None = None
     relevance_threshold: Annotated[int, Field(ge=0, le=100)] | None = None
+    earliest_wake_time: time | None = None
+    min_sleep_hours: Annotated[float, Field(ge=0, le=12)] | None = None
+    briefing_fallback_time: time | None = None
+    quiet_start: time | None = None
+    quiet_end: time | None = None
+    laptop_greeting_enabled: bool | None = None
