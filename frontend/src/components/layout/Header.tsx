@@ -20,7 +20,9 @@ export function Header({ pendingDecisionCount }: HeaderProps) {
     <header className="sticky top-0 z-10 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
       <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Orb state={pendingDecisionCount > 0 ? "alert" : "idle"} size={32} />
+          <span className="flex md:hidden">
+            <Orb state={pendingDecisionCount > 0 ? "alert" : "idle"} size={32} />
+          </span>
           <div className="min-w-0">
             <p className="text-base font-semibold md:hidden">Jr Sanzy</p>
             <TodayDate />

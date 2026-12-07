@@ -16,7 +16,7 @@ interface AppLayoutProps {
 export default function AppLayout({ children }: AppLayoutProps) {
   return (
     <AuthGuard>
-      <Sidebar />
+      <Sidebar pendingDecisionCount={0} />
       <div className="flex min-h-dvh flex-col md:pl-16 lg:pl-56">
         {/* The pending-decision count comes from the decisions API in Phase 9. */}
         <Header pendingDecisionCount={0} />
