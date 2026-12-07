@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -73,22 +73,27 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-def get_assistant_user(
-    request: Request,
-    db: DbSession,
-    verifier: Annotated[TokenVerifier, Depends(get_token_verifier)],
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
-    api_key: Annotated[str | None, Depends(_api_key_scheme)],
-) -> User:
-    """An API key with scope assistant:write (Shortcuts), or the signed-in user."""
-    if api_key is None:
-        return get_current_user(db, verifier, credentials)
-    user, key_id = api_key_service.authenticate(db, raw_key=api_key, scope="assistant:write")
-    db.commit()
-    limiter: RateLimiter = request.app.state.rate_limiter
-    if not limiter.allow(str(key_id)):
-        raise AppError(ErrorCode.RATE_LIMITED, "Too many requests; wait a minute")
-    return user
+def _key_or_user(scope: str) -> Callable[..., User]:
+    """An API key with this scope (Shortcuts), or the signed-in user."""
+
+    def dependency(
+        request: Request,
+        db: DbSession,
+        verifier: Annotated[TokenVerifier, Depends(get_token_verifier)],
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
+        api_key: Annotated[str | None, Depends(_api_key_scheme)],
+    ) -> User:
+        if api_key is None:
+            return get_current_user(db, verifier, credentials)
+        user, key_id = api_key_service.authenticate(db, raw_key=api_key, scope=scope)
+        db.commit()
+        limiter: RateLimiter = request.app.state.rate_limiter
+        if not limiter.allow(str(key_id)):
+            raise AppError(ErrorCode.RATE_LIMITED, "Too many requests; wait a minute")
+        return user
+
+    return dependency
 
 
-AssistantUser = Annotated[User, Depends(get_assistant_user)]
+AssistantUser = Annotated[User, Depends(_key_or_user("assistant:write"))]
+FoodUser = Annotated[User, Depends(_key_or_user("food:write"))]

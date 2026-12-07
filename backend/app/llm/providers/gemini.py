@@ -87,7 +87,7 @@ class GeminiProvider:
         timeout_seconds: float,
         json_output: bool,
     ) -> ProviderResponse:
-        contents: list[types.Part] = [types.Part.from_text(text=prompt)]
+        contents: list[types.PartUnion] = [types.Part.from_text(text=prompt)]
         contents.extend(
             types.Part.from_bytes(data=image, mime_type=detect_mime_type(image))
             for image in images or ()

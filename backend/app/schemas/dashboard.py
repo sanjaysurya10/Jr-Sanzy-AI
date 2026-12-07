@@ -4,6 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.schemas.food import FoodDaySummary
 from app.schemas.tasks import TaskRead
 from app.schemas.usage import UsageSnapshot
 
@@ -44,3 +45,4 @@ class DashboardRead(BaseModel):
     tasks_by_priority: TasksByPriority
     activity: list[ActivityRead]
     usage: UsageSnapshot
+    food: FoodDaySummary

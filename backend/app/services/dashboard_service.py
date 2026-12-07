@@ -12,7 +12,7 @@ from app.schemas.dashboard import (
     PriorityGroupRead,
     TasksByPriority,
 )
-from app.services import activity_service, task_service, usage_service
+from app.services import activity_service, food_service, task_service, usage_service
 
 DASHBOARD_ACTIVITY_LIMIT = 10
 
@@ -40,4 +40,5 @@ def get_dashboard(db: Session, *, user: User, now: datetime) -> DashboardRead:
         ),
         activity=[ActivityRead.model_validate(entry) for entry in activity],
         usage=usage_service.get_snapshot(db, user=user, now=now),
+        food=food_service.day_summary(db, user=user, day=food_service.local_today(user, now=now)),
     )

@@ -2,7 +2,8 @@ from fastapi import APIRouter
 
 from app.api.deps import CurrentUser, DbSession
 from app.schemas.budget import BudgetRead, BudgetUpdate
-from app.services import usage_service
+from app.schemas.settings import SettingsRead, SettingsUpdate
+from app.services import settings_service, usage_service
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
@@ -16,3 +17,15 @@ def update_budget(db: DbSession, user: CurrentUser, data: BudgetUpdate) -> Budge
     )
     db.commit()
     return BudgetRead(daily_limit_eur=float(limits.daily), monthly_limit_eur=float(limits.monthly))
+
+
+@router.get("", response_model=SettingsRead)
+def get_settings(db: DbSession, user: CurrentUser) -> SettingsRead:
+    return settings_service.read_settings(db, user_id=user.id)
+
+
+@router.patch("", response_model=SettingsRead)
+def update_settings(db: DbSession, user: CurrentUser, data: SettingsUpdate) -> SettingsRead:
+    result = settings_service.update_settings(db, user_id=user.id, data=data)
+    db.commit()
+    return result

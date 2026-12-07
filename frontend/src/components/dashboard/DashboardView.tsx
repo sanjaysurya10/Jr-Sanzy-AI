@@ -4,6 +4,7 @@ import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { AssistantCard } from "@/components/dashboard/AssistantCard";
 import { BriefingCard } from "@/components/dashboard/BriefingCard";
 import { DecisionCentre } from "@/components/dashboard/DecisionCentre";
+import { FoodSummary } from "@/components/dashboard/FoodSummary";
 import { PriorityBoard } from "@/components/dashboard/PriorityBoard";
 import { UsageWidget } from "@/components/dashboard/UsageWidget";
 import { useDashboard } from "@/hooks/useDashboard";
@@ -64,6 +65,7 @@ export function DashboardView() {
         <DecisionCentre decisions={[]} />
         <ActivityFeed entries={data.activity} />
       </div>
+      <FoodSummary summary={data.food} />
       <UsageWidget usage={data.usage} />
     </div>
   );

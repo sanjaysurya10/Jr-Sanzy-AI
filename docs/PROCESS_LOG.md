@@ -505,3 +505,23 @@ Done when:
 - [ ] "What's on today?" gets a spoken one- or two-sentence answer (text reply verified; speech not).
 - [x] Undo removes the last added task (tested).
 - [x] With AI blocked, "add task buy milk" works through the rule-based parser (tested).
+
+## 2026-12-07 -- Phase 8: food logging (branch phase-8-food)
+
+Decisions: new packages python-multipart, pillow, pillow-heif (approved by the user). Food photos
+use the free tier (not marked sensitive, FR-FOOD-3). A photo with no food saves nothing.
+
+Built:
+- Migration 0005: `food_logs` (RLS on, no policies).
+- `/food` endpoints (photo, manual, list, summary, edit, delete); photo checks and downscaling;
+  duplicate protection (FR-IDEM-1..3); API key scope `food:write`.
+- `GET/PATCH /settings` for nutrition targets; food by voice with undo (FR-VOICE-9).
+- Food page, dashboard "Food today", Settings targets and key type; Shortcut steps in README.
+
+Verified: see the checks in the commit. NOT verified: a real Gemini photo estimate, signed-in
+screens in a browser, the iPhone Shortcut. Migration 0005 is not yet applied on Supabase.
+
+Done when:
+- [ ] Photo from the iPhone Shortcut returns a summary and appears on the dashboard.
+- [x] Manual entry, edit and delete work (tested, not seen in a browser).
+- [x] A revoked API key gets 401 (tested).

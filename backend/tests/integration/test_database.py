@@ -25,6 +25,7 @@ EXPECTED_TABLES = {
     "budget_changes",
     "assistant_messages",
     "idempotency_keys",
+    "food_logs",
 }
 
 

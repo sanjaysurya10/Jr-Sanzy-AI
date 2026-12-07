@@ -5,10 +5,14 @@ import type { FormEvent } from "react";
 
 import { Card } from "@/components/ui/Card";
 import { useApiKeys, useCreateApiKey, useRevokeApiKey } from "@/hooks/useApiKeys";
+import type { ApiKeyCreate } from "@/lib/api/types";
 import { formatDue } from "@/lib/format";
+
+type Scope = ApiKeyCreate["scopes"][number];
 
 export function ApiKeysSection() {
   const [name, setName] = useState("");
+  const [scope, setScope] = useState<Scope>("assistant:write");
   const keys = useApiKeys();
   const createKey = useCreateApiKey();
   const revokeKey = useRevokeApiKey();
@@ -16,7 +20,7 @@ export function ApiKeysSection() {
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     createKey.mutate(
-      { name: name.trim(), scopes: ["assistant:write"] },
+      { name: name.trim(), scopes: [scope] },
       { onSuccess: () => setName("") },
     );
   }
@@ -27,9 +31,9 @@ export function ApiKeysSection() {
   return (
     <Card title="API keys" titleId="api-keys-title">
       <p className="text-sm text-muted">
-        For the Siri Shortcut. A key can send commands to Jr Sanzy, so keep it private.
+        For the iPhone Shortcuts. A key lets whoever has it act for you, so keep it private.
       </p>
-      <form onSubmit={handleSubmit} className="mt-3 flex gap-2">
+      <form onSubmit={handleSubmit} className="mt-3 flex flex-wrap gap-2">
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -39,6 +43,15 @@ export function ApiKeysSection() {
           required
           className="min-h-11 min-w-0 flex-1 rounded-md border border-border bg-background px-3 text-base"
         />
+        <select
+          value={scope}
+          onChange={(event) => setScope(event.target.value as Scope)}
+          aria-label="Key can"
+          className="min-h-11 rounded-md border border-border bg-background px-3 text-base"
+        >
+          <option value="assistant:write">Siri commands</option>
+          <option value="food:write">Food photos</option>
+        </select>
         <button
           type="submit"
           disabled={createKey.isPending || name.trim() === ""}

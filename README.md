@@ -72,3 +72,23 @@ actions in order:
 Say "Hey Siri, Jr Sanzy". The first request after a quiet spell can take about a minute while the
 free server wakes. Do not share the shortcut: it contains your key. If it leaks, revoke the key in
 Settings.
+
+## iOS Shortcut "Log food"
+
+Create a second key: Settings, API keys, choose **Food photos**, then Create key. In the Shortcuts
+app, tap +, name it `Log food`, and add these actions in order:
+
+1. **Get Contents of URL**: `https://<your Render backend>/api/v1/health` (wakes the free server).
+2. **Take Photo**.
+3. **Resize Image**: *Photo* to width `1024`, height Auto.
+4. **Convert Image**: *Resized Image* to `JPEG`.
+5. **Get Contents of URL**:
+   - URL: `https://<your Render backend>/api/v1/food/photo`
+   - Method: `POST`
+   - Headers: `X-API-Key` = your food key
+   - Request Body: `Form`, with a **File** field named `image` = *Converted Image*
+6. **Get Dictionary Value**: key `summary_text` from *Contents of URL*.
+7. **Show Notification**: *Dictionary Value*.
+
+All numbers are estimates; correct them on the Food page. The photo is sent to the AI provider to be
+read and is not stored by Jr Sanzy.

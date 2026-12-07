@@ -169,6 +169,24 @@ export interface paths {
         patch: operations["update_budget_api_v1_settings_budget_patch"];
         trace?: never;
     };
+    "/api/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_v1_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Settings */
+        patch: operations["update_settings_api_v1_settings_patch"];
+        trace?: never;
+    };
     "/api/v1/usage/summary": {
         parameters: {
             query?: never;
@@ -289,6 +307,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/food/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Photo */
+        post: operations["upload_photo_api_v1_food_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/food": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Entries */
+        get: operations["list_entries_api_v1_food_get"];
+        put?: never;
+        /** Create Entry */
+        post: operations["create_entry_api_v1_food_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/food/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Summary */
+        get: operations["get_summary_api_v1_food_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/food/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Entry */
+        delete: operations["delete_entry_api_v1_food__log_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Entry */
+        patch: operations["update_entry_api_v1_food__log_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -323,7 +411,7 @@ export interface components {
             /** Name */
             name: string;
             /** Scopes */
-            scopes: "assistant:write"[];
+            scopes: ("assistant:write" | "food:write")[];
         };
         /** ApiKeyCreated */
         ApiKeyCreated: {
@@ -423,6 +511,15 @@ export interface components {
             /** Action Id */
             action_id: string | null;
         };
+        /** Body_upload_photo_api_v1_food_photo_post */
+        Body_upload_photo_api_v1_food_photo_post: {
+            /** Image */
+            image: string;
+            /** Note */
+            note?: string | null;
+            /** Eaten At */
+            eaten_at?: string | null;
+        };
         /** BudgetRead */
         BudgetRead: {
             /** Daily Limit Eur */
@@ -454,7 +551,121 @@ export interface components {
             /** Activity */
             activity: components["schemas"]["ActivityRead"][];
             usage: components["schemas"]["UsageSnapshot"];
+            food: components["schemas"]["FoodDaySummary"];
         };
+        /** FoodDaySummary */
+        FoodDaySummary: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            totals: components["schemas"]["Totals"];
+            /** Calorie Target */
+            calorie_target: number | null;
+            /** Protein Target G */
+            protein_target_g: number | null;
+        };
+        /** FoodItem */
+        FoodItem: {
+            /** Name */
+            name: string;
+            /**
+             * Estimated Quantity G
+             * @default 0
+             */
+            estimated_quantity_g: number;
+            /** Calories Kcal */
+            calories_kcal: number;
+            /**
+             * Protein G
+             * @default 0
+             */
+            protein_g: number;
+            /**
+             * Carbs G
+             * @default 0
+             */
+            carbs_g: number;
+            /**
+             * Fat G
+             * @default 0
+             */
+            fat_g: number;
+            /**
+             * Confidence
+             * @default 1
+             */
+            confidence: number;
+        };
+        /**
+         * FoodLogCreate
+         * @description A manual entry (FR-FOOD-7).
+         */
+        FoodLogCreate: {
+            /** Items */
+            items: components["schemas"]["FoodItem"][];
+            /** Note */
+            note?: string | null;
+            /** Eaten At */
+            eaten_at?: string | null;
+        };
+        /** FoodLogList */
+        FoodLogList: {
+            /** Items */
+            items: components["schemas"]["FoodLogRead"][];
+        };
+        /** FoodLogRead */
+        FoodLogRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Eaten At
+             * Format: date-time
+             */
+            eaten_at: string;
+            source: components["schemas"]["FoodSource"];
+            /** Note */
+            note: string | null;
+            /** Items */
+            items: components["schemas"]["FoodItem"][];
+            totals: components["schemas"]["Totals"];
+        };
+        /**
+         * FoodLogUpdate
+         * @description Only the fields sent are changed.
+         */
+        FoodLogUpdate: {
+            /** Items */
+            items?: components["schemas"]["FoodItem"][] | null;
+            /** Note */
+            note?: string | null;
+            /** Eaten At */
+            eaten_at?: string | null;
+        };
+        /**
+         * FoodPhotoResult
+         * @description `id` is null when no food could be seen, and nothing was saved.
+         */
+        FoodPhotoResult: {
+            /** Id */
+            id: string | null;
+            /** Eaten At */
+            eaten_at: string | null;
+            /** Items */
+            items: components["schemas"]["FoodItem"][];
+            totals: components["schemas"]["Totals"] | null;
+            /** Summary Text */
+            summary_text: string;
+        };
+        /**
+         * FoodSource
+         * @enum {string}
+         */
+        FoodSource: "photo" | "manual" | "voice";
         /** Greeting */
         Greeting: {
             /**
@@ -551,6 +762,26 @@ export interface components {
             /** Endpoint */
             endpoint: string;
         };
+        /**
+         * SettingsRead
+         * @description Nutrition targets (FR-SET-2). Later phases add their own settings here.
+         */
+        SettingsRead: {
+            /** Calorie Target */
+            calorie_target: number | null;
+            /** Protein Target G */
+            protein_target_g: number | null;
+        };
+        /**
+         * SettingsUpdate
+         * @description Only the fields sent are changed; null clears a target.
+         */
+        SettingsUpdate: {
+            /** Calorie Target */
+            calorie_target?: number | null;
+            /** Protein Target G */
+            protein_target_g?: number | null;
+        };
         /** TaskCreate */
         TaskCreate: {
             /** Title */
@@ -638,6 +869,17 @@ export interface components {
             high: components["schemas"]["PriorityGroupRead"];
             normal: components["schemas"]["PriorityGroupRead"];
             low: components["schemas"]["PriorityGroupRead"];
+        };
+        /** Totals */
+        Totals: {
+            /** Calories Kcal */
+            calories_kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
         };
         /** UndoResult */
         UndoResult: {
@@ -1127,6 +1369,59 @@ export interface operations {
             };
         };
     };
+    get_settings_api_v1_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsRead"];
+                };
+            };
+        };
+    };
+    update_settings_api_v1_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_usage_summary_api_v1_usage_summary_get: {
         parameters: {
             query?: never;
@@ -1346,6 +1641,202 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssistantMessageList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_photo_api_v1_food_photo_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_photo_api_v1_food_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodPhotoResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_entries_api_v1_food_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodLogList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_entry_api_v1_food_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodLogCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodLogRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_v1_food_summary_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodDaySummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_entry_api_v1_food__log_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_entry_api_v1_food__log_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodLogUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodLogRead"];
                 };
             };
             /** @description Validation Error */

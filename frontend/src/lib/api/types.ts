@@ -26,6 +26,14 @@ export type ApiKeyList = Schemas["ApiKeyList"];
 export type AssistantMessageCreate = Schemas["AssistantMessageCreate"];
 export type AssistantReply = Schemas["AssistantReply"];
 export type UndoResult = Schemas["UndoResult"];
+export type FoodDaySummary = Schemas["FoodDaySummary"];
+export type FoodItem = Schemas["FoodItem"];
+export type FoodLogCreate = Schemas["FoodLogCreate"];
+export type FoodLogList = Schemas["FoodLogList"];
+export type FoodLogRead = Schemas["FoodLogRead"];
+export type FoodLogUpdate = Schemas["FoodLogUpdate"];
+export type SettingsRead = Schemas["SettingsRead"];
+export type SettingsUpdate = Schemas["SettingsUpdate"];
 
 export type TaskPriority = TaskRead["priority"];
 export type TaskStatus = TaskRead["status"];

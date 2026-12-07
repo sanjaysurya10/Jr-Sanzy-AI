@@ -4,6 +4,7 @@ from app.models.activity_log import ActivityLog
 from app.models.api_key import ApiKey
 from app.models.assistant_message import AssistantMessage, MessageChannel
 from app.models.budget_change import BudgetChange
+from app.models.food_log import FoodLog, FoodSource
 from app.models.idempotency_key import IdempotencyKey
 from app.models.llm_usage import LlmUsage
 from app.models.push_subscription import PushSubscription
@@ -16,6 +17,8 @@ __all__ = [
     "ApiKey",
     "AssistantMessage",
     "BudgetChange",
+    "FoodLog",
+    "FoodSource",
     "IdempotencyKey",
     "LlmUsage",
     "MessageChannel",

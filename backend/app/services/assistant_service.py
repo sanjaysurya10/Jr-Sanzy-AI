@@ -17,12 +17,14 @@ from app.llm.errors import LLMError
 from app.llm.router import LLMRouter
 from app.llm.types import PromptInput, TaskType
 from app.models.assistant_message import AssistantMessage, MessageChannel
+from app.models.food_log import FoodSource
 from app.models.idempotency_key import IdempotencyKey
 from app.models.task import TaskPriority, TaskStatus
 from app.models.user import User
 from app.schemas.assistant import AssistantReply, Intent, VoiceIntent
+from app.schemas.food import FoodEstimate
 from app.schemas.tasks import TaskCreate, TaskUpdate
-from app.services import task_service, voice_rules
+from app.services import food_service, task_service, voice_rules
 
 MINIMUM_CONFIDENCE = 0.6
 UNDO_WINDOW = timedelta(minutes=10)
@@ -31,16 +33,17 @@ IDEMPOTENCY_WINDOW = timedelta(hours=24)
 ENDPOINT = "assistant.message"
 ACTION_TASK_ADDED = "task_added"
 ACTION_TASK_COMPLETED = "task_completed"
+ACTION_FOOD_LOGGED = "food_logged"
 END_OF_DAY = time(23, 59)
 MAX_TITLE_LENGTH = 200
 SPOKEN_TASK_COUNT = 3
 
 IN_PROGRESS_REPLY = "I'm still working on that one."
 NOT_AVAILABLE_REPLIES = {
-    Intent.LOG_FOOD_TEXT: "I can't log food yet.",
     Intent.GET_BRIEFING: "Briefings aren't ready yet. Ask me what's on today.",
     Intent.GENERATE_BRIEFING: "Briefings aren't ready yet. Ask me what's on today.",
 }
+FOOD_FAILED_REPLY = "I couldn't estimate that food right now."
 UNKNOWN_REPLY = "I didn't catch that. Do you want to add a task or hear what's on today?"
 AI_DOWN_REPLY = "AI isn't available right now. Say add task, or ask what's on today."
 
@@ -217,8 +220,31 @@ def _list_today(db: Session, *, user: User, local_now: datetime) -> _Outcome:
     )
 
 
+def _log_food(db: Session, *, user: User, food: FoodEstimate | None, said: str) -> _Outcome:
+    if food is None:
+        return _Outcome(FOOD_FAILED_REPLY)
+    if not food.items:
+        return _Outcome("What did you eat?")
+    log = food_service.create_log(
+        db, user_id=user.id, items=food.items, source=FoodSource.VOICE, note=said
+    )
+    return _Outcome(
+        food_service.summary_text(db, user=user, log=log),
+        reply_detail="\n".join(item.name for item in food.items),
+        action_type=ACTION_FOOD_LOGGED,
+        target_id=log.id,
+    )
+
+
 def _act(
-    db: Session, *, user: User, intent: VoiceIntent, used_ai: bool, local_now: datetime
+    db: Session,
+    *,
+    user: User,
+    intent: VoiceIntent,
+    used_ai: bool,
+    local_now: datetime,
+    food: FoodEstimate | None,
+    said: str,
 ) -> _Outcome:
     if intent.intent == Intent.UNKNOWN:
         return _Outcome(UNKNOWN_REPLY if used_ai else AI_DOWN_REPLY)
@@ -230,6 +256,8 @@ def _act(
         return _complete_task(db, user=user, intent=intent)
     if intent.intent == Intent.LIST_TODAY:
         return _list_today(db, user=user, local_now=local_now)
+    if intent.intent == Intent.LOG_FOOD_TEXT:
+        return _log_food(db, user=user, food=food, said=said)
     return _Outcome(NOT_AVAILABLE_REPLIES[intent.intent])
 
 
@@ -241,8 +269,17 @@ def _finish(
     intent: VoiceIntent,
     used_ai: bool,
     local_now: datetime,
+    food: FoodEstimate | None,
 ) -> AssistantReply:
-    outcome = _act(db, user=user, intent=intent, used_ai=used_ai, local_now=local_now)
+    outcome = _act(
+        db,
+        user=user,
+        intent=intent,
+        used_ai=used_ai,
+        local_now=local_now,
+        food=food,
+        said=message.text,
+    )
     message.intent = intent.intent.value
     message.confidence = intent.confidence
     message.reply_text = outcome.reply_text
@@ -280,6 +317,12 @@ async def handle_message(
         return _to_reply(message)
     try:
         intent, used_ai = await _interpret(llm, user_id=user.id, command=text, local_now=local_now)
+        food: FoodEstimate | None = None
+        if intent.intent == Intent.LOG_FOOD_TEXT and intent.confidence >= MINIMUM_CONFIDENCE:
+            try:
+                food = await food_service.estimate(llm, user_id=user.id, context=text)
+            except LLMError:
+                food = None
         return await anyio.to_thread.run_sync(
             lambda: _finish(
                 db,
@@ -288,6 +331,7 @@ async def handle_message(
                 intent=intent,
                 used_ai=used_ai,
                 local_now=local_now,
+                food=food,
             )
         )
     except Exception:
@@ -312,6 +356,13 @@ def undo(db: Session, *, user_id: uuid.UUID, action_id: uuid.UUID, now: datetime
         raise AppError("UNDO_EXPIRED", "Undo is only possible for 10 minutes", status_code=409)
 
     message.undone_at = now
+    if message.action_type == ACTION_FOOD_LOGGED:
+        try:
+            food_service.delete_log(db, user_id=user_id, log_id=message.target_id)
+        except AppError:
+            db.flush()
+            return "That food entry is already gone."
+        return "Removed the food entry."
     try:
         task = task_service.get_task(db, user_id=user_id, task_id=message.target_id)
     except AppError:

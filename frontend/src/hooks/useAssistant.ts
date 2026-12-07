@@ -10,6 +10,7 @@ function useRefreshTaskViews(): () => Promise<void> {
   return async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: TASKS_QUERY_KEY }),
+      queryClient.invalidateQueries({ queryKey: ["food"] }),
       queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY }),
     ]);
   };

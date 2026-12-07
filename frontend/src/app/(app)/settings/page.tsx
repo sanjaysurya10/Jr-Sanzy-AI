@@ -1,5 +1,6 @@
 import { ApiKeysSection } from "@/components/settings/ApiKeysSection";
 import { InstallGuide } from "@/components/settings/InstallGuide";
+import { NutritionTargets } from "@/components/settings/NutritionTargets";
 import { NotificationToggle } from "@/components/settings/NotificationToggle";
 import { UsageSection } from "@/components/settings/UsageSection";
 import { VoicePicker } from "@/components/settings/VoicePicker";
@@ -11,6 +12,7 @@ export default function SettingsPage() {
       <NotificationToggle />
       <InstallGuide />
       <VoicePicker />
+      <NutritionTargets />
       <ApiKeysSection />
       <UsageSection />
     </div>
