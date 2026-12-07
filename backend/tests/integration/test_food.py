@@ -264,4 +264,5 @@ async def test_food_endpoints_targets_and_key_scopes(
     assert summary.json()["totals"]["calories_kcal"] == 480
     assert dashboard.json()["food"]["calorie_target"] == 2200
     assert deleted.status_code == 204
-    assert read_settings.json() == {"calorie_target": 2200, "protein_target_g": None}
+    assert read_settings.json()["calorie_target"] == 2200
+    assert read_settings.json()["protein_target_g"] is None

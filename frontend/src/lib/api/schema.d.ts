@@ -377,6 +377,160 @@ export interface paths {
         patch: operations["update_entry_api_v1_food__log_id__patch"];
         trace?: never;
     };
+    "/api/v1/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Decisions */
+        get: operations["list_decisions_api_v1_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decisions/{decision_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_api_v1_decisions__decision_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decisions/{decision_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_api_v1_decisions__decision_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/gmail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gmail Status */
+        get: operations["gmail_status_api_v1_integrations_gmail_get"];
+        put?: never;
+        post?: never;
+        /** Disconnect */
+        delete: operations["disconnect_api_v1_integrations_gmail_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/gmail/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Connect */
+        get: operations["connect_api_v1_integrations_gmail_connect_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Items */
+        get: operations["list_items_api_v1_email_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync */
+        post: operations["sync_api_v1_email_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/email-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email Sync */
+        post: operations["email_sync_api_v1_jobs_email_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/decisions-expire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decisions Expire */
+        post: operations["decisions_expire_api_v1_jobs_decisions_expire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -544,6 +698,37 @@ export interface components {
             /** Calls */
             calls: number;
         };
+        /**
+         * CareerProfile
+         * @description What a relevant job looks like (FR-SET-3).
+         */
+        CareerProfile: {
+            /**
+             * Target Roles
+             * @default []
+             */
+            target_roles: string[];
+            /**
+             * Skills
+             * @default []
+             */
+            skills: string[];
+            /**
+             * Locations
+             * @default []
+             */
+            locations: string[];
+            /**
+             * Seniority
+             * @default
+             */
+            seniority: string;
+            /**
+             * Avoid Keywords
+             * @default []
+             */
+            avoid_keywords: string[];
+        };
         /** DashboardRead */
         DashboardRead: {
             greeting: components["schemas"]["Greeting"];
@@ -552,6 +737,135 @@ export interface components {
             activity: components["schemas"]["ActivityRead"][];
             usage: components["schemas"]["UsageSnapshot"];
             food: components["schemas"]["FoodDaySummary"];
+            /** Pending Decision Count */
+            pending_decision_count: number;
+            /** Decisions */
+            decisions: components["schemas"]["DecisionRead"][];
+            /** Gmail Needs Reconnect */
+            gmail_needs_reconnect: boolean;
+        };
+        /**
+         * DecisionApprove
+         * @description `payload` replaces the proposal when the user edited it (FR-DEC-3).
+         */
+        DecisionApprove: {
+            payload?: components["schemas"]["TaskProposal"] | null;
+        };
+        /** DecisionList */
+        DecisionList: {
+            /** Items */
+            items: components["schemas"]["DecisionRead"][];
+            /** Pending Count */
+            pending_count: number;
+        };
+        /** DecisionRead */
+        DecisionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Rationale */
+            rationale: string;
+            payload: components["schemas"]["TaskProposal"];
+            /** Source */
+            source: string;
+            status: components["schemas"]["DecisionStatus"];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** DecisionReject */
+        DecisionReject: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * DecisionStatus
+         * @enum {string}
+         */
+        DecisionStatus: "pending" | "approved" | "rejected" | "expired";
+        /**
+         * EmailCategory
+         * @enum {string}
+         */
+        EmailCategory: "job_opportunity" | "interview" | "deadline" | "other";
+        /**
+         * EmailFilters
+         * @description Which emails are looked at (FR-SET-4).
+         */
+        EmailFilters: {
+            /**
+             * Allowed Senders
+             * @default []
+             */
+            allowed_senders: string[];
+            /**
+             * Blocked Senders
+             * @default []
+             */
+            blocked_senders: string[];
+            /**
+             * Job Alert Senders
+             * @default []
+             */
+            job_alert_senders: string[];
+            /**
+             * Keywords
+             * @default []
+             */
+            keywords: string[];
+        };
+        /** EmailItemList */
+        EmailItemList: {
+            /** Items */
+            items: components["schemas"]["EmailItemRead"][];
+        };
+        /** EmailItemRead */
+        EmailItemRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Sender */
+            sender: string;
+            /** Subject */
+            subject: string;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** Snippet */
+            snippet: string | null;
+            category: components["schemas"]["EmailCategory"];
+            /** Relevance */
+            relevance: number;
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Triage Status
+             * @enum {string}
+             */
+            triage_status: "unscored" | "scored" | "failed";
+            /** User Label */
+            user_label: ("approved" | "rejected") | null;
+            /** Decision Id */
+            decision_id: string | null;
         };
         /** FoodDaySummary */
         FoodDaySummary: {
@@ -666,6 +980,21 @@ export interface components {
          * @enum {string}
          */
         FoodSource: "photo" | "manual" | "voice";
+        /** GmailConnect */
+        GmailConnect: {
+            /** Url */
+            url: string;
+        };
+        /** GmailStatus */
+        GmailStatus: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_configured" | "disconnected" | "connected" | "needs_reconnect";
+            /** Last Sync At */
+            last_sync_at?: string | null;
+        };
         /** Greeting */
         Greeting: {
             /**
@@ -701,6 +1030,15 @@ export interface components {
          * @enum {string}
          */
         Intent: "add_task" | "complete_task" | "list_today" | "log_food_text" | "get_briefing" | "generate_briefing" | "unknown";
+        /** JobResult */
+        JobResult: {
+            /** Status */
+            status: string;
+            /** Counts */
+            counts: {
+                [key: string]: unknown;
+            };
+        };
         /** MeRead */
         MeRead: {
             /**
@@ -762,25 +1100,48 @@ export interface components {
             /** Endpoint */
             endpoint: string;
         };
-        /**
-         * SettingsRead
-         * @description Nutrition targets (FR-SET-2). Later phases add their own settings here.
-         */
+        /** SettingsRead */
         SettingsRead: {
             /** Calorie Target */
             calorie_target: number | null;
             /** Protein Target G */
             protein_target_g: number | null;
+            career_profile: components["schemas"]["CareerProfile"];
+            email_filters: components["schemas"]["EmailFilters"];
+            /** Relevance Threshold */
+            relevance_threshold: number;
         };
         /**
          * SettingsUpdate
-         * @description Only the fields sent are changed; null clears a target.
+         * @description Only the fields sent are changed; null clears a nutrition target.
          */
         SettingsUpdate: {
             /** Calorie Target */
             calorie_target?: number | null;
             /** Protein Target G */
             protein_target_g?: number | null;
+            career_profile?: components["schemas"]["CareerProfile"] | null;
+            email_filters?: components["schemas"]["EmailFilters"] | null;
+            /** Relevance Threshold */
+            relevance_threshold?: number | null;
+        };
+        /** SyncResult */
+        SyncResult: {
+            /**
+             * Fetched
+             * @default 0
+             */
+            fetched: number;
+            /**
+             * Stored
+             * @default 0
+             */
+            stored: number;
+            /**
+             * Decisions
+             * @default 0
+             */
+            decisions: number;
         };
         /** TaskCreate */
         TaskCreate: {
@@ -805,6 +1166,18 @@ export interface components {
          * @enum {string}
          */
         TaskPriority: "critical" | "high" | "normal" | "low";
+        /**
+         * TaskProposal
+         * @description The payload of an add_task_from_email decision.
+         */
+        TaskProposal: {
+            /** Title */
+            title: string;
+            /** @default normal */
+            priority: components["schemas"]["TaskPriority"];
+            /** Due At */
+            due_at?: string | null;
+        };
         /** TaskRead */
         TaskRead: {
             /**
@@ -1837,6 +2210,280 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FoodLogRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_decisions_api_v1_decisions_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["DecisionStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_api_v1_decisions__decision_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_api_v1_decisions__decision_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionReject"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gmail_status_api_v1_integrations_gmail_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GmailStatus"];
+                };
+            };
+        };
+    };
+    disconnect_api_v1_integrations_gmail_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    connect_api_v1_integrations_gmail_connect_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GmailConnect"];
+                };
+            };
+        };
+    };
+    list_items_api_v1_email_items_get: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["EmailCategory"] | null;
+                min_relevance?: number;
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailItemList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_api_v1_email_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncResult"];
+                };
+            };
+        };
+    };
+    email_sync_api_v1_jobs_email_sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-job-secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decisions_expire_api_v1_jobs_decisions_expire_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-job-secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResult"];
                 };
             };
             /** @description Validation Error */

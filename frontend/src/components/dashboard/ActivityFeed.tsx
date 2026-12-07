@@ -10,6 +10,15 @@ const ACTION_LABELS: Record<string, string> = {
   "task.deleted": "Deleted",
   "budget.changed": "Changed the AI budget",
   "budget.blocked": "Blocked an AI call over budget",
+  "food.logged": "Logged",
+  "food.deleted": "Removed a food entry",
+  "email.synced": "Checked job emails",
+  "decision.created": "Proposed a task",
+  "decision.approved": "Approved a proposal",
+  "decision.rejected": "Rejected a proposal",
+  "decision.expired": "A proposal expired",
+  "integration.connected": "Connected Gmail",
+  "integration.disconnected": "Disconnected Gmail",
 };
 
 const ACTOR_LABELS: Record<string, string> = {

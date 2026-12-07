@@ -4,6 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.schemas.decisions import DecisionRead
 from app.schemas.food import FoodDaySummary
 from app.schemas.tasks import TaskRead
 from app.schemas.usage import UsageSnapshot
@@ -46,3 +47,6 @@ class DashboardRead(BaseModel):
     activity: list[ActivityRead]
     usage: UsageSnapshot
     food: FoodDaySummary
+    pending_decision_count: int
+    decisions: list[DecisionRead]
+    gmail_needs_reconnect: bool

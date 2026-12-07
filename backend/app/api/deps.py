@@ -1,17 +1,20 @@
+import hmac
 from collections.abc import Callable, Iterator
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.crypto import TokenCipher
 from app.core.errors import AppError, ErrorCode
 from app.core.rate_limit import RateLimiter
 from app.core.security import TokenVerifier
 from app.llm.router import LLMRouter
 from app.models.user import User
 from app.services import api_key_service, user_service
+from app.services.gmail_client import GmailClient
 from app.services.notification_service import NotificationService
 
 _bearer_scheme = HTTPBearer(auto_error=False)
@@ -48,6 +51,38 @@ def get_llm_router(request: Request) -> LLMRouter:
 
 
 DbSession = Annotated[Session, Depends(get_db)]
+AppSettings = Annotated[Settings, Depends(get_app_settings)]
+LlmRouterDep = Annotated[LLMRouter, Depends(get_llm_router)]
+
+
+def _require_gmail(settings: Settings) -> None:
+    if not settings.gmail_configured:
+        raise AppError("GMAIL_NOT_CONFIGURED", "Gmail is not set up on the server", status_code=503)
+
+
+def get_gmail_client(settings: AppSettings) -> GmailClient:
+    _require_gmail(settings)
+    return GmailClient(
+        client_id=settings.google_client_id,
+        client_secret=settings.google_client_secret,
+        redirect_uri=settings.google_redirect_uri,
+    )
+
+
+def get_token_cipher(settings: AppSettings) -> TokenCipher:
+    _require_gmail(settings)
+    return TokenCipher(settings.token_encryption_key)
+
+
+Gmail = Annotated[GmailClient, Depends(get_gmail_client)]
+TokenCipherDep = Annotated[TokenCipher, Depends(get_token_cipher)]
+
+
+def require_job_secret(settings: AppSettings, x_job_secret: Annotated[str, Header()] = "") -> None:
+    """FR-AUTH-7. With no secret configured, every job call is refused."""
+    expected = settings.job_secret.encode()
+    if not expected or not hmac.compare_digest(x_job_secret.encode(), expected):
+        raise AppError(ErrorCode.UNAUTHENTICATED, "Invalid job secret")
 
 
 def get_current_user(

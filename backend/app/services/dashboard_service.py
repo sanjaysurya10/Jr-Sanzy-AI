@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.core.time import greeting_period, to_user_local
+from app.models.decision import DecisionStatus
 from app.models.task import TaskPriority
 from app.models.user import User
 from app.schemas.dashboard import (
@@ -12,7 +13,14 @@ from app.schemas.dashboard import (
     PriorityGroupRead,
     TasksByPriority,
 )
-from app.services import activity_service, food_service, task_service, usage_service
+from app.services import (
+    activity_service,
+    decision_service,
+    food_service,
+    gmail_service,
+    task_service,
+    usage_service,
+)
 
 DASHBOARD_ACTIVITY_LIMIT = 10
 
@@ -30,7 +38,14 @@ def get_dashboard(db: Session, *, user: User, now: datetime) -> DashboardRead:
     """
     groups = task_service.group_open_tasks_by_priority(db, user_id=user.id)
     activity = activity_service.list_latest(db, user_id=user.id, limit=DASHBOARD_ACTIVITY_LIMIT)
+    gmail = gmail_service.find_token(db, user_id=user.id)
+    pending = decision_service.list_decisions(
+        db, user_id=user.id, status=DecisionStatus.PENDING, limit=3
+    )
     return DashboardRead(
+        pending_decision_count=decision_service.pending_count(db, user_id=user.id),
+        decisions=[decision_service.to_read(decision) for decision in pending],
+        gmail_needs_reconnect=bool(gmail and gmail.status == gmail_service.NEEDS_RECONNECT),
         greeting=build_greeting(user, now=now),
         tasks_by_priority=TasksByPriority(
             critical=PriorityGroupRead.model_validate(groups[TaskPriority.CRITICAL]),

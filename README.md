@@ -92,3 +92,27 @@ app, tap +, name it `Log food`, and add these actions in order:
 
 All numbers are estimates; correct them on the Food page. The photo is sent to the AI provider to be
 read and is not stored by Jr Sanzy.
+
+## Gmail job emails
+
+Jr Sanzy reads email with the `gmail.readonly` permission only. It never sends or changes mail.
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project and enable the
+   **Gmail API**.
+2. **OAuth consent screen**: External, leave it in **Testing**, add your own address as a test
+   user, and add the scope `.../auth/gmail.readonly`.
+3. **Credentials**, Create credentials, OAuth client ID, **Web application**. Add the redirect URI
+   `https://<your Render backend>/api/v1/integrations/gmail/callback`.
+4. On Render, set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` (the address
+   from step 3), `APP_URL` (your Vercel address), `JOB_SECRET` (a long random string) and
+   `TOKEN_ENCRYPTION_KEY`, made with:
+   `uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+5. On GitHub, Settings, Secrets and variables, Actions: add the secret `JOB_SECRET` (same value)
+   and the variable `BACKEND_URL` (your Render address, no trailing slash).
+6. In Jr Sanzy, open Settings, fill in **Job search**, then **Connect Gmail**.
+
+Enter these values only on Google, Render and GitHub. Never put them in the repository or a chat.
+
+In testing mode Google ends the permission after about 7 days; Jr Sanzy then asks you to connect
+again. With a zero AI budget, only emails from your job-alert addresses are read by the AI; all
+others are scored by rules.

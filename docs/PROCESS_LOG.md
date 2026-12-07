@@ -526,3 +526,27 @@ Done when:
 - [ ] Photo from the iPhone Shortcut returns a summary and appears on the dashboard.
 - [x] Manual entry, edit and delete work (tested, not seen in a browser).
 - [x] A revoked API key gets 401 (tested).
+
+## 2026-12-07 -- Phase 9: Gmail triage and decision centre (branch phase-9-gmail)
+
+Decisions (chosen by the user): add only `cryptography` and call Google with httpx instead of the
+Google client libraries in PRD 3.1; keep job alerts as the only email a free tier may see.
+
+Built:
+- Migration 0006: `integration_tokens`, `decisions`, `email_items`, `job_runs` (RLS on).
+- Gmail connect, callback, disconnect; encrypted tokens; sync with filter and dedupe; triage via
+  the router with rule scoring; decisions with approve, edit, reject, expire.
+- Jobs `email-sync` and `decisions-expire` with `.github/workflows/jobs.yml`; push notices held
+  during quiet hours; old snippets cleared during sync (FR-EMAIL-11).
+- Decisions and Inbox pages, Gmail and Job search settings, dashboard decisions and banner.
+- Fixed: httpx logged full request URLs, which would have put Gmail searches in the server logs.
+
+Verified: ruff, mypy, backend and frontend tests, build; all Google calls are faked.
+NOT verified: a real Google sign-in or mailbox, signed-in screens in a browser, the cron schedule.
+Migration 0006 not yet applied on Supabase. Google Cloud setup is the user's step (README).
+
+Done when:
+- [ ] A real job email becomes a pending decision; approving creates a task (faked Google only).
+- [x] Rejected items are stored with user_label = rejected (tested).
+- [x] With budget 0, only job-alert emails reach a free tier (tested).
+- [x] Expired refresh token marks needs_reconnect and shows a banner (state tested).

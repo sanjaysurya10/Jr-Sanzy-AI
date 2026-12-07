@@ -44,6 +44,8 @@ def create_task(
     user_id: uuid.UUID,
     data: TaskCreate,
     actor: str = activity_service.ACTOR_USER,
+    source: TaskSource = TaskSource.MANUAL,
+    source_ref: uuid.UUID | None = None,
 ) -> Task:
     task = Task(
         user_id=user_id,
@@ -52,7 +54,8 @@ def create_task(
         priority=data.priority,
         status=TaskStatus.TODO,
         due_at=data.due_at,
-        source=TaskSource.MANUAL,
+        source=source,
+        source_ref=source_ref,
     )
     db.add(task)
     db.flush()
@@ -63,7 +66,8 @@ def create_task(
         action="task.created",
         entity_type=ENTITY_TYPE,
         entity_id=task.id,
-        details={"title": task.title, "priority": task.priority.value},
+        details={"priority": task.priority.value}
+        | ({} if source == TaskSource.EMAIL else {"title": task.title}),
     )
     return task
 

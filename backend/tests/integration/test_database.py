@@ -26,6 +26,10 @@ EXPECTED_TABLES = {
     "assistant_messages",
     "idempotency_keys",
     "food_logs",
+    "integration_tokens",
+    "decisions",
+    "email_items",
+    "job_runs",
 }
 
 
@@ -77,7 +81,7 @@ def test_every_user_owned_table_cascades_from_users(engine: Engine) -> None:
         ).all()
 
     delete_rule_by_table = {table_name: rule for table_name, rule in rows}
-    assert set(delete_rule_by_table) == EXPECTED_TABLES - {"alembic_version", "users"}
+    assert set(delete_rule_by_table) == EXPECTED_TABLES - {"alembic_version", "users", "job_runs"}
     assert set(delete_rule_by_table.values()) == {"c"}  # "c" is ON DELETE CASCADE
 
 

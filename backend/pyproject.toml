@@ -5,6 +5,7 @@ description = "Jr Sanzy backend API"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "cryptography>=50.0.2",
     "fastapi>=0.163.1",
     "google-genai>=3.6.1",
     "httpx>=0.28.1",

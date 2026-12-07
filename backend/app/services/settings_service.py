@@ -18,6 +18,8 @@ def read_settings(db: Session, *, user_id: uuid.UUID) -> SettingsRead:
 def update_settings(db: Session, *, user_id: uuid.UUID, data: SettingsUpdate) -> SettingsRead:
     settings = _row(db, user_id)
     for name, value in data.model_dump(exclude_unset=True).items():
-        setattr(settings, name, value)
+        # Only the nutrition targets may be cleared with null.
+        if value is not None or name in ("calorie_target", "protein_target_g"):
+            setattr(settings, name, value)
     db.flush()
     return SettingsRead.model_validate(settings)

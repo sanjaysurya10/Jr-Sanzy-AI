@@ -42,3 +42,6 @@ def configure_logging(level: int = logging.INFO) -> None:
     root.setLevel(level)
     # Requests are logged once by the middleware in app.main.
     logging.getLogger("uvicorn.access").disabled = True
+    # httpx logs every URL, and Gmail searches carry sender addresses (SEC-10).
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)

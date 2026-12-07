@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { AssistantCard } from "@/components/dashboard/AssistantCard";
 import { BriefingCard } from "@/components/dashboard/BriefingCard";
@@ -58,11 +60,22 @@ export function DashboardView() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-4">
       <h1 className="text-xl font-semibold">{data.greeting.text}</h1>
+      {data.gmail_needs_reconnect ? (
+        <p role="alert" className="rounded-lg border border-high bg-surface p-3 text-sm">
+          Gmail needs to be connected again.{" "}
+          <Link href="/settings" className="font-medium text-accent underline">
+            Reconnect
+          </Link>
+        </p>
+      ) : null}
       <AssistantCard />
       <BriefingCard briefing={null} />
       <PriorityBoard groups={data.tasks_by_priority} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <DecisionCentre decisions={[]} />
+        <DecisionCentre
+          decisions={data.decisions}
+          pendingCount={data.pending_decision_count}
+        />
         <ActivityFeed entries={data.activity} />
       </div>
       <FoodSummary summary={data.food} />

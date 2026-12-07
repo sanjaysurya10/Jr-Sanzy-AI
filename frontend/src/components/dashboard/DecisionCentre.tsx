@@ -2,23 +2,19 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import type { DecisionRead } from "@/lib/api/types";
 
 const MAX_VISIBLE_DECISIONS = 3;
 
-export interface DecisionSummary {
-  id: string;
-  title: string;
-  rationale: string;
-}
-
 interface DecisionCentreProps {
-  decisions: DecisionSummary[];
+  decisions: DecisionRead[];
+  pendingCount: number;
 }
 
-export function DecisionCentre({ decisions }: DecisionCentreProps) {
+export function DecisionCentre({ decisions, pendingCount }: DecisionCentreProps) {
   return (
     <Card
-      title={`Decisions (${decisions.length} pending)`}
+      title={`Decisions (${pendingCount} pending)`}
       titleId="decision-centre-title"
       action={
         <Link
