@@ -498,7 +498,7 @@ Built:
 Verified: ruff, mypy, 426 backend tests; eslint, tsc, 149 frontend tests, build. Four made-up
 commands on real Gemini against the test database (after improving task matching).
 NOT verified: signed-in screens in a browser, speech recognition on the iPhone, the Siri Shortcut.
-Not yet applied: migration 0004 on Supabase (do it before merging to main).
+Migration 0004 applied on Supabase before the merge to main (2026-12-07).
 
 Done when:
 - [ ] "Hey Siri, Jr Sanzy" adds a high priority task and Siri confirms it.
