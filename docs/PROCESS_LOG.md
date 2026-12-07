@@ -518,8 +518,9 @@ Built:
 - `GET/PATCH /settings` for nutrition targets; food by voice with undo (FR-VOICE-9).
 - Food page, dashboard "Food today", Settings targets and key type; Shortcut steps in README.
 
-Verified: see the checks in the commit. NOT verified: a real Gemini photo estimate, signed-in
-screens in a browser, the iPhone Shortcut. Migration 0005 is not yet applied on Supabase.
+Verified: ruff, mypy, 443 backend tests; eslint, tsc, 151 frontend tests, build; on real Gemini a
+typed meal and a drawn picture of an egg (not a real food photo). NOT verified: signed-in
+screens in a browser, the iPhone Shortcut. Migration 0005 applied on Supabase before the merge.
 
 Done when:
 - [ ] Photo from the iPhone Shortcut returns a summary and appears on the dashboard.
