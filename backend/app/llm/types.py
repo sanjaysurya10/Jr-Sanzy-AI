@@ -11,6 +11,7 @@ class TaskType(StrEnum):
     FOOD_ESTIMATE = "food_estimate"
     EMAIL_TRIAGE = "email_triage"
     BRIEFING = "briefing"
+    VOICE_INTENT = "voice_intent"
 
 
 @dataclass(frozen=True)

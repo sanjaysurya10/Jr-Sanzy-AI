@@ -175,6 +175,45 @@ def delete_task(
     db.flush()
 
 
+_FILLER_WORDS = frozenset({"a", "an", "the", "my", "to", "task"})
+
+
+def _search_term(word: str) -> str:
+    """ "emailing" and "emailed" should find "email"."""
+    for suffix in ("ing", "ed"):
+        if word.lower().endswith(suffix) and len(word) - len(suffix) >= 3:
+            return word[: -len(suffix)]
+    return word
+
+
+def find_open_tasks(db: Session, *, user_id: uuid.UUID, words: str, limit: int = 5) -> list[Task]:
+    """Open tasks whose title holds every word. An exact title match wins on its own."""
+    terms = [_search_term(word) for word in words.split() if word.lower() not in _FILLER_WORDS]
+    if not terms:
+        return []
+    statement = select(Task).where(
+        Task.user_id == user_id,
+        Task.status == TaskStatus.TODO,
+        *(Task.title.icontains(term, autoescape=True) for term in terms),
+    )
+    matches = list(db.scalars(statement.order_by(*DEFAULT_ORDER).limit(limit)))
+    exact = [task for task in matches if task.title.casefold() == words.strip().casefold()]
+    return exact[:1] or matches
+
+
+def list_agenda(db: Session, *, user_id: uuid.UUID, due_before: datetime) -> list[Task]:
+    """Open tasks that matter today: due or overdue, or critical or high priority."""
+    statement = select(Task).where(
+        Task.user_id == user_id,
+        Task.status == TaskStatus.TODO,
+        or_(
+            Task.due_at < due_before,
+            Task.priority.in_([TaskPriority.CRITICAL, TaskPriority.HIGH]),
+        ),
+    )
+    return list(db.scalars(statement.order_by(*DEFAULT_ORDER)))
+
+
 def group_open_tasks_by_priority(
     db: Session, *, user_id: uuid.UUID, per_priority: int = DASHBOARD_TASKS_PER_PRIORITY
 ) -> dict[TaskPriority, PriorityGroup]:

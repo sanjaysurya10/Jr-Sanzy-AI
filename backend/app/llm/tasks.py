@@ -28,4 +28,10 @@ TASK_CONFIGS: dict[TaskType, TaskConfig] = {
         timeout_seconds=30,
         needs_vision=False,
     ),
+    TaskType.VOICE_INTENT: TaskConfig(
+        chain=(ProviderChoice("gemini", GEMINI_MODEL),),
+        max_output_tokens=1024,
+        timeout_seconds=15,
+        needs_vision=False,
+    ),
 }

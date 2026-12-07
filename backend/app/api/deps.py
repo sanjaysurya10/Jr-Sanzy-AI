@@ -2,18 +2,20 @@ from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import Depends, Request
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.errors import AppError, ErrorCode
+from app.core.rate_limit import RateLimiter
 from app.core.security import TokenVerifier
 from app.llm.router import LLMRouter
 from app.models.user import User
-from app.services import user_service
+from app.services import api_key_service, user_service
 from app.services.notification_service import NotificationService
 
 _bearer_scheme = HTTPBearer(auto_error=False)
+_api_key_scheme = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
 def get_db(request: Request) -> Iterator[Session]:
@@ -69,3 +71,24 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_assistant_user(
+    request: Request,
+    db: DbSession,
+    verifier: Annotated[TokenVerifier, Depends(get_token_verifier)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
+    api_key: Annotated[str | None, Depends(_api_key_scheme)],
+) -> User:
+    """An API key with scope assistant:write (Shortcuts), or the signed-in user."""
+    if api_key is None:
+        return get_current_user(db, verifier, credentials)
+    user, key_id = api_key_service.authenticate(db, raw_key=api_key, scope="assistant:write")
+    db.commit()
+    limiter: RateLimiter = request.app.state.rate_limiter
+    if not limiter.allow(str(key_id)):
+        raise AppError(ErrorCode.RATE_LIMITED, "Too many requests; wait a minute")
+    return user
+
+
+AssistantUser = Annotated[User, Depends(get_assistant_user)]

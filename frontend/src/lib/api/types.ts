@@ -20,6 +20,12 @@ export type UsageList = Schemas["UsageList"];
 export type UsageRowRead = Schemas["UsageRowRead"];
 export type BudgetRead = Schemas["BudgetRead"];
 export type BudgetUpdate = Schemas["BudgetUpdate"];
+export type ApiKeyCreate = Schemas["ApiKeyCreate"];
+export type ApiKeyCreated = Schemas["ApiKeyCreated"];
+export type ApiKeyList = Schemas["ApiKeyList"];
+export type AssistantMessageCreate = Schemas["AssistantMessageCreate"];
+export type AssistantReply = Schemas["AssistantReply"];
+export type UndoResult = Schemas["UndoResult"];
 
 export type TaskPriority = TaskRead["priority"];
 export type TaskStatus = TaskRead["status"];

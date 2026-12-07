@@ -57,6 +57,7 @@ FEATURE_NAMES = {
     TaskType.FOOD_ESTIMATE: "Food logging",
     TaskType.EMAIL_TRIAGE: "Email triage",
     TaskType.BRIEFING: "The daily briefing",
+    TaskType.VOICE_INTENT: "Voice commands",
 }
 _FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
 

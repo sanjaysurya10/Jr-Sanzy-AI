@@ -480,3 +480,28 @@ Not built: quick-capture bar and orb tap action (need Phase 7b/8 features); a la
 - Noticed: the app and notification icons are still the old blue "JS", not the new cyan theme.
 - Replaced the blue "JS" icons and favicon with the cyan orb; manifest and offline page colors match
   the theme; shell cache bumped to v2. 145 tests and build pass; not yet seen on a device.
+
+## 2026-12-07 -- Phase 7b: voice commands (branch phase-7b-voice)
+
+Decisions (docs/decisions/0004): transcripts may use the free tier; API keys pulled forward from
+Phase 8 (both chosen by the user).
+
+Built:
+- Migration 0004: `assistant_messages`, `idempotency_keys` (RLS on, no policies).
+- `voice_intent` task and prompt; intent to task-service mapping; undo for 10 minutes; rule-based
+  fallback; duplicate protection (FR-IDEM) for `/assistant/message`.
+- `POST /assistant/message`, `/assistant/undo/{id}`, `GET /assistant/messages`; API keys
+  (create, list, revoke), scope `assistant:write`, 30 requests a minute per key.
+- Dashboard "Ask Jr Sanzy" card (text, mic, spoken reply, undo); Settings voice picker and keys.
+- Siri Shortcut steps in README.
+
+Verified: ruff, mypy, 426 backend tests; eslint, tsc, 149 frontend tests, build. Four made-up
+commands on real Gemini against the test database (after improving task matching).
+NOT verified: signed-in screens in a browser, speech recognition on the iPhone, the Siri Shortcut.
+Not yet applied: migration 0004 on Supabase (do it before merging to main).
+
+Done when:
+- [ ] "Hey Siri, Jr Sanzy" adds a high priority task and Siri confirms it.
+- [ ] "What's on today?" gets a spoken one- or two-sentence answer (text reply verified; speech not).
+- [x] Undo removes the last added task (tested).
+- [x] With AI blocked, "add task buy milk" works through the rule-based parser (tested).

@@ -53,3 +53,22 @@ npm run lint && npx tsc --noEmit && npm test
 
 Backend on Render, frontend on Vercel, both free. Step by step in
 [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Siri Shortcut "Jr Sanzy"
+
+First create a key: open Jr Sanzy, go to Settings, then API keys, and choose Create key. Copy it
+once. Then on the iPhone, in the Shortcuts app, tap + and name the shortcut `Jr Sanzy`. Add these
+actions in order:
+
+1. **Dictate Text**.
+2. **Get Contents of URL**:
+   - URL: `https://<your Render backend>/api/v1/assistant/message`
+   - Method: `POST`
+   - Headers: `X-API-Key` = your key
+   - Request Body: `JSON`, with `text` = *Dictated Text* and `channel` = `siri`
+3. **Get Dictionary Value**: key `reply_text` from *Contents of URL*.
+4. **Speak Text**: *Dictionary Value*.
+
+Say "Hey Siri, Jr Sanzy". The first request after a quiet spell can take about a minute while the
+free server wakes. Do not share the shortcut: it contains your key. If it leaks, revoke the key in
+Settings.

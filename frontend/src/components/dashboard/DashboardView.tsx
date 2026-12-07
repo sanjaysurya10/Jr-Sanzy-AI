@@ -1,6 +1,7 @@
 "use client";
 
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
+import { AssistantCard } from "@/components/dashboard/AssistantCard";
 import { BriefingCard } from "@/components/dashboard/BriefingCard";
 import { DecisionCentre } from "@/components/dashboard/DecisionCentre";
 import { PriorityBoard } from "@/components/dashboard/PriorityBoard";
@@ -56,6 +57,7 @@ export function DashboardView() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-4">
       <h1 className="text-xl font-semibold">{data.greeting.text}</h1>
+      <AssistantCard />
       <BriefingCard briefing={null} />
       <PriorityBoard groups={data.tasks_by_priority} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

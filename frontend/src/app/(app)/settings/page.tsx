@@ -1,6 +1,8 @@
+import { ApiKeysSection } from "@/components/settings/ApiKeysSection";
 import { InstallGuide } from "@/components/settings/InstallGuide";
 import { NotificationToggle } from "@/components/settings/NotificationToggle";
 import { UsageSection } from "@/components/settings/UsageSection";
+import { VoicePicker } from "@/components/settings/VoicePicker";
 
 export default function SettingsPage() {
   return (
@@ -8,6 +10,8 @@ export default function SettingsPage() {
       <h1 className="text-xl font-semibold">Settings</h1>
       <NotificationToggle />
       <InstallGuide />
+      <VoicePicker />
+      <ApiKeysSection />
       <UsageSection />
     </div>
   );

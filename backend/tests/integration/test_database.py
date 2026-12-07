@@ -23,6 +23,8 @@ EXPECTED_TABLES = {
     "push_subscriptions",
     "llm_usage",
     "budget_changes",
+    "assistant_messages",
+    "idempotency_keys",
 }
 
 
