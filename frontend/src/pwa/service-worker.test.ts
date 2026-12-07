@@ -142,7 +142,7 @@ describe("service worker lifecycle", () => {
 
   it("removes caches from older versions and takes control of open pages", async () => {
     const worker = loadWorker({
-      existingCacheNames: ["jr-sanzy-shell-v1", "old-cache"],
+      existingCacheNames: ["jr-sanzy-shell-v2", "old-cache"],
     });
 
     await worker.dispatch("activate");

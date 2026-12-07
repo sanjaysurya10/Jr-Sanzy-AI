@@ -1,7 +1,7 @@
 // Jr Sanzy service worker: push notifications and an offline page.
 // It never caches API responses (PRD 7.4): only the offline page and one icon are stored.
 
-const CACHE_NAME = "jr-sanzy-shell-v1";
+const CACHE_NAME = "jr-sanzy-shell-v2";
 const OFFLINE_URL = "/offline.html";
 const NOTIFICATION_ICON = "/icons/icon-192.png";
 const PRECACHE_URLS = [OFFLINE_URL, NOTIFICATION_ICON];
