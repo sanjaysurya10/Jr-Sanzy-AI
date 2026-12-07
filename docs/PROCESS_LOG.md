@@ -398,8 +398,8 @@ permission prompt, and a real notification arriving. Render also needs the three
 variables before the live Settings page can subscribe.
 
 Done when:
-- [ ] Installed on the iPhone from Safari, opens full screen from the icon.
-- [ ] Test notification arrives on the iPhone.
+- [x] Installed on the iPhone from Safari, opens full screen from the icon.
+- [x] Test notification arrives on the iPhone.
 - [ ] Same tasks visible on laptop and iPhone; a change on one shows on the other after refresh.
 
 ## 2026-11-30 -- Phase 7: model router, budget controller, usage (built; real Gemini call pending)
@@ -469,3 +469,12 @@ Built:
 Verified: eslint, `tsc --noEmit`, 145 tests pass; login checked in dark and light in the browser.
 NOT verified: signed-in screens (Supabase sign-in restricted until about 2 Dec).
 Not built: quick-capture bar and orb tap action (need Phase 7b/8 features); a laptop mockup.
+
+## 2026-12-07 -- Live checks after the Supabase restriction lifted
+
+- User reset their password (SQL editor) and signed in to the live app; dashboard works.
+- Test push received on the iPhone (user's report) and in the installed desktop app (screenshot).
+- Settings "AI usage and budget" loads on the live site.
+- Fixed a double orb on laptop (77f4a8e, merged).
+- Still open for Phase 6: same tasks visible on laptop and iPhone.
+- Noticed: the app and notification icons are still the old blue "JS", not the new cyan theme.
